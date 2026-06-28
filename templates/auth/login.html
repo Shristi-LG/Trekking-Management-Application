@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Login page{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+
+        <div class="card p-4">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <i class="bi bi-mountain display-4 text-success"></i>
+                <h3 class="mt-2 fw-bold">Welcome Back</h3>
+                <p class="text-muted">Login to your TrekManager account</p>
+            </div>
+
+            <!-- Login Form -->
+            <form method="POST" action="/login">
+
+                <!-- Email Field -->
+                <div class="mb-3">
+                    <label for="email" class="form-label fw-semibold">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <input type="email"
+                               class="form-control"
+                               id="email"
+                               name="email"
+                               placeholder="you@example.com"
+                               required>
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="mb-4">
+                    <label for="password" class="form-label fw-semibold">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password"
+                               class="form-control"
+                               id="password"
+                               name="password"
+                               placeholder="Enter your password"
+                               required>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </button>
+                </div>
+
+            </form>
+
+            <!-- Register Link -->
+            <hr>
+            <p class="text-center mb-0">
+                Don't have an account?
+                <a href="/register" class="text-success fw-semibold">Register here</a>
+            </p>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
