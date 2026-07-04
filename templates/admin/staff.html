@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Manage Staff — Admin{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">
+        <i class="bi bi-person-badge text-warning"></i> Manage Staff
+    </h2>
+</div>
+
+<!-- Search -->
+<form method="GET" action="/admin/staff" class="mb-4">
+    <div class="input-group" style="max-width:400px;">
+        <input type="text" name="search" class="form-control"
+               placeholder="Search by name or email..." value="{{ search }}">
+        <button type="submit" class="btn btn-success">
+            <i class="bi bi-search"></i> Search
+        </button>
+        {% if search %}
+            <a href="/admin/staff" class="btn btn-outline-secondary">Clear</a>
+        {% endif %}
+    </div>
+</form>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Assigned Trek</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in staff %}
+                <tr>
+                    <td>{{ s.id }}</td>
+                    <td class="fw-semibold">{{ s.name }}</td>
+                    <td>{{ s.email }}</td>
+                    <td>{{ s.phone or '—' }}</td>
+                    <td>
+                        {% if s.status == 'approved' %}
+                            <span class="badge bg-success">Approved</span>
+                        {% elif s.status == 'pending' %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% else %}
+                            <span class="badge bg-danger">Blacklisted</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if s.assigned_treks %}
+                            {% for t in s.assigned_treks %}
+                                <span class="badge bg-success">{{ t.name }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">None</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <!-- Approve Button -->
+                        {% if s.status == 'pending' %}
+                        <form method="POST" action="/admin/staff/{{ s.id }}/approve"
+                              class="d-inline">
+                            <button class="btn btn-sm btn-success">
+                                <i class="bi bi-check-circle"></i> Approve
+                            </button>
+                        </form>
+                        {% endif %}
+
+                        <!-- Blacklist Button -->
+                        {% if s.status != 'blacklisted' %}
+                        <form method="POST" action="/admin/staff/{{ s.id }}/blacklist"
+                              class="d-inline"
+                              onsubmit="return confirm('Blacklist {{ s.name }}?')">
+                            <button class="btn btn-sm btn-danger">
+                                <i class="bi bi-slash-circle"></i> Blacklist
+                            </button>
+                        </form>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No staff registered yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
