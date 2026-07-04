@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Add New Trek — Admin{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+
+        <div class="d-flex align-items-center mb-4">
+            <a href="/admin/treks" class="btn btn-outline-secondary me-3">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+            <h2 class="fw-bold mb-0">
+                <i class="bi bi-plus-circle text-success"></i> Add New Trek
+            </h2>
+        </div>
+
+        <div class="card p-4">
+            <form method="POST" action="/admin/treks/add">
+
+                <div class="row g-3">
+
+                    <!-- Trek Name -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Trek Name</label>
+                        <input type="text" name="name" class="form-control"
+                               placeholder="e.g. Himalayan Base Camp" required>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Location</label>
+                        <input type="text" name="location" class="form-control"
+                               placeholder="e.g. Uttarakhand, India" required>
+                    </div>
+
+                    <!-- Difficulty -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Difficulty</label>
+                        <select name="difficulty" class="form-select" required>
+                            <option value="">Select difficulty...</option>
+                            <option value="Easy">Easy</option>
+                            <option value="Moderate">Moderate</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+
+                    <!-- Duration -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Duration (Days)</label>
+                        <input type="number" name="duration" class="form-control"
+                               placeholder="e.g. 5" min="1" required>
+                    </div>
+
+                    <!-- Total Slots -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Total Slots</label>
+                        <input type="number" name="total_slots" class="form-control"
+                               placeholder="e.g. 20" min="1" required>
+                    </div>
+
+                    <!-- Start Date -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Start Date</label>
+                        <input type="date" name="start_date" class="form-control" required>
+                    </div>
+
+                    <!-- End Date -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">End Date</label>
+                        <input type="date" name="end_date" class="form-control" required>
+                    </div>
+
+                    <!-- Assign Staff -->
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Assign Staff (Optional)</label>
+                        <select name="assigned_staff_id" class="form-select">
+                            <option value="">-- No staff assigned yet --</option>
+                            {% for s in staff %}
+                                <option value="{{ s.id }}">{{ s.name }} ({{ s.email }})</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">
+                            If you assign staff now, trek status will be set to <strong>Open</strong>.
+                            Otherwise it stays <strong>Pending</strong>.
+                        </small>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea name="description" class="form-control" rows="4"
+                                  placeholder="Describe the trek route, highlights, requirements..."></textarea>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-check-circle"></i> Create Trek
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
