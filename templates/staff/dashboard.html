@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Staff Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-person-badge text-warning"></i> Staff Dashboard
+        </h2>
+        <p class="text-muted">Welcome, {{ current_user.name }}!</p>
+    </div>
+</div>
+
+{% if trek_data %}
+
+    <div class="row g-4">
+        {% for item in trek_data %}
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+
+                    <!-- Trek Name & Status -->
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="fw-bold">
+                            <i class="bi bi-map text-success"></i>
+                            {{ item.trek.name }}
+                        </h5>
+                        {% if item.trek.status == 'Open' %}
+                            <span class="badge bg-success">Open</span>
+                        {% elif item.trek.status == 'Closed' %}
+                            <span class="badge bg-danger">Closed</span>
+                        {% elif item.trek.status == 'Completed' %}
+                            <span class="badge bg-info">Completed</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ item.trek.status }}</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Trek Info -->
+                    <p class="mb-1 text-muted">
+                        <i class="bi bi-geo-alt"></i> {{ item.trek.location }}
+                    </p>
+                    <p class="mb-1 text-muted">
+                        <i class="bi bi-calendar"></i>
+                        {{ item.trek.start_date }} → {{ item.trek.end_date }}
+                    </p>
+                    <p class="mb-1 text-muted">
+                        <i class="bi bi-bar-chart"></i> {{ item.trek.difficulty }}
+                    </p>
+
+                    <hr>
+
+                    <!-- Stats Row -->
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="fw-bold text-success fs-4">
+                                {{ item.trek.available_slots }}
+                            </div>
+                            <small class="text-muted">Available Slots</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-primary fs-4">
+                                {{ item.booking_count }}
+                            </div>
+                            <small class="text-muted">Booked</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-secondary fs-4">
+                                {{ item.trek.total_slots }}
+                            </div>
+                            <small class="text-muted">Total Slots</small>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- View Details Button -->
+                    <a href="/staff/trek/{{ item.trek.id }}"
+                       class="btn btn-primary w-100">
+                        <i class="bi bi-eye"></i> Manage Trek & View Participants
+                    </a>
+
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-map display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">No Treks Assigned Yet</h4>
+        <p class="text-muted">
+            The admin has not assigned any trek to you yet.<br>
+            Please wait or contact the admin.
+        </p>
+    </div>
+{% endif %}
+
+{% endblock %}
