@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-person-hiking text-success"></i> My Dashboard
+        </h2>
+        <p class="text-muted">Welcome, {{ current_user.name }}! Ready for your next adventure?</p>
+    </div>
+    <a href="/user/treks" class="btn btn-primary">
+        <i class="bi bi-search"></i> Browse All Treks
+    </a>
+</div>
+ 
+<!-- Quick Stats -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card text-center p-3">
+            <i class="bi bi-bookmark-check display-5 text-success"></i>
+            <h2 class="fw-bold mt-2">{{ my_bookings|length }}</h2>
+            <p class="text-muted mb-0">My Bookings</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3">
+            <i class="bi bi-map display-5 text-primary"></i>
+            <h2 class="fw-bold mt-2">{{ open_treks|length }}</h2>
+            <p class="text-muted mb-0">Open Treks Available</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3">
+            <i class="bi bi-trophy display-5 text-warning"></i>
+            <h2 class="fw-bold mt-2">
+                {{ my_bookings | selectattr('status', 'equalto', 'Completed') | list | length }}
+            </h2>
+            <p class="text-muted mb-0">Treks Completed</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- Available Treks Preview -->
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-map text-success"></i> Open Treks
+            </h5>
+            {% if open_treks %}
+                {% for trek in open_treks %}
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <div>
+                        <div class="fw-semibold">{{ trek.name }}</div>
+                        <small class="text-muted">
+                            <i class="bi bi-geo-alt"></i> {{ trek.location }} &nbsp;|&nbsp;
+                            {{ trek.available_slots }} slots left
+                        </small>
+                    </div>
+                    {% if trek.difficulty == 'Easy' %}
+                        <span class="badge bg-success">Easy</span>
+                    {% elif trek.difficulty == 'Moderate' %}
+                        <span class="badge bg-warning text-dark">Moderate</span>
+                    {% else %}
+                        <span class="badge bg-danger">Hard</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <a href="/user/treks" class="btn btn-outline-success btn-sm mt-3">
+                    View All Treks →
+                </a>
+            {% else %}
+                <p class="text-muted">No open treks right now. Check back later!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-bookmark text-primary"></i> My Recent Bookings
+            </h5>
+            {% if my_bookings %}
+                {% for b in my_bookings %}
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <div>
+                        <div class="fw-semibold">{{ b.trek.name }}</div>
+                        <small class="text-muted">
+                            {{ b.booking_date.strftime('%d %b %Y') }}
+                        </small>
+                    </div>
+                    {% if b.status == 'Booked' %}
+                        <span class="badge bg-success">Booked</span>
+                    {% elif b.status == 'Cancelled' %}
+                        <span class="badge bg-danger">Cancelled</span>
+                    {% else %}
+                        <span class="badge bg-info">Completed</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <a href="/user/bookings" class="btn btn-outline-primary btn-sm mt-3">
+                    View All Bookings →
+                </a>
+            {% else %}
+                <p class="text-muted">
+                    No bookings yet.
+                    <a href="/user/treks">Book your first trek!</a>
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
