@@ -1,8 +1,181 @@
-from flask import Blueprint
-from flask_login import login_required
+from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask_login import login_required, current_user
+from models import db, User, Trek, Booking
+from functools import wraps
+
 user_bp = Blueprint('user_bp', __name__)
+
+def user_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated or current_user.role != 'user':
+            flash('Access denied. Trekkers only.', 'danger')
+            return redirect(url_for('auth.login'))
+        if current_user.status == 'blacklisted':
+            flash('Your account has been blacklisted. Contact admin.', 'danger')
+            return redirect(url_for('auth.login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+
 @user_bp.route('/dashboard')
 @login_required
+@user_required
 def dashboard():
-    return "<h1>User Dashboard — Coming Soon!</h1>"
+    open_treks = Trek.query.filter_by(status='Open').limit(4).all()
+
+    my_bookings = Booking.query.filter_by(
+        user_id=current_user.id
+    ).order_by(Booking.booking_date.desc()).limit(5).all()
+
+    return render_template('user/dashboard.html',
+                           open_treks=open_treks,
+                           my_bookings=my_bookings)
+
+
+
+@user_bp.route('/treks')
+@login_required
+@user_required
+def browse_treks():
+    search     = request.args.get('search', '')
+    difficulty = request.args.get('difficulty', '')
+    location   = request.args.get('location', '')
+
+    #start with only Open treks
+    query = Trek.query.filter_by(status='Open')
+
+    #apply search filter
+    if search:
+        query = query.filter(
+            Trek.name.ilike(f'%{search}%') |
+            Trek.location.ilike(f'%{search}%')
+        )
+
+    #apply difficulty filter
+    if difficulty:
+        query = query.filter_by(difficulty=difficulty)
+
+    #apply location filter
+    if location:
+        query = query.filter(Trek.location.ilike(f'%{location}%'))
+
+    treks = query.all()
+
+    #get user's already booked trek IDs(so we can show "Already Booked" on those treks)
+    booked_trek_ids = [
+        b.trek_id for b in Booking.query.filter_by(
+            user_id=current_user.id, status='Booked'
+        ).all()
+    ]
+
+    return render_template('user/browse_treks.html',
+                           treks=treks,
+                           booked_trek_ids=booked_trek_ids,
+                           search=search,
+                           difficulty=difficulty,
+                           location=location)
+
+
+# trek booking 
+@user_bp.route('/treks/<int:trek_id>/book', methods=['POST'])
+@login_required
+@user_required
+def book_trek(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+
+    # rule 1: trek must be Open
+    if trek.status != 'Open':
+        flash('This trek is not open for booking.', 'danger')
+        return redirect(url_for('user_bp.browse_treks'))
+
+    # rule 2: no overbooking 
+    if trek.available_slots <= 0:
+        flash('Sorry! No slots available for this trek.', 'danger')
+        return redirect(url_for('user_bp.browse_treks'))
+
+    # rule 3: user cannot book the same trek twice
+    existing = Booking.query.filter_by(
+        user_id=current_user.id,
+        trek_id=trek_id,
+        status='Booked'
+    ).first()
+    if existing:
+        flash('You have already booked this trek!', 'warning')
+        return redirect(url_for('user_bp.browse_treks'))
+
+    # all checks passed -> create the booking
+    new_booking = Booking(
+        user_id=current_user.id,
+        trek_id=trek_id,
+        status='Booked'
+    )
+    db.session.add(new_booking)
+
+    trek.available_slots -= 1
+
+    # If no slots left, automatically close the trek
+    if trek.available_slots == 0:
+        trek.status = 'Closed'
+
+    db.session.commit()
+    flash(f'Successfully booked "{trek.name}"! Happy Trekking! 🏔️', 'success')
+    return redirect(url_for('user_bp.my_bookings'))
+
+
+# booking history
+@user_bp.route('/bookings')
+@login_required
+@user_required
+def my_bookings():
+    bookings = Booking.query.filter_by(
+        user_id=current_user.id
+    ).order_by(Booking.booking_date.desc()).all()
+
+    return render_template('user/my_bookings.html', bookings=bookings)
+
+
+# cancelling a booking 
+@user_bp.route('/bookings/<int:booking_id>/cancel', methods=['POST'])
+@login_required
+@user_required
+def cancel_booking(booking_id):
+    booking = Booking.query.get_or_404(booking_id)
+
+    # Security: user can only cancel their OWN bookings
+    if booking.user_id != current_user.id:
+        flash('Access denied.', 'danger')
+        return redirect(url_for('user_bp.my_bookings'))
+
+    # Can only cancel if still Booked
+    if booking.status != 'Booked':
+        flash('This booking cannot be cancelled.', 'warning')
+        return redirect(url_for('user_bp.my_bookings'))
+
+    # Cancel booking and return the slot
+    booking.status = 'Cancelled'
+    booking.trek.available_slots += 1
+
+    # Re-open the trek if it was closed due to full slots
+    if booking.trek.status == 'Closed':
+        booking.trek.status = 'Open'
+
+    db.session.commit()
+    flash('Booking cancelled. Slot has been returned.', 'info')
+    return redirect(url_for('user_bp.my_bookings'))
+
+
+# edit profile
+@user_bp.route('/profile', methods=['GET', 'POST'])
+@login_required
+@user_required
+def profile():
+    if request.method == 'POST':
+        current_user.name  = request.form.get('name')
+        current_user.phone = request.form.get('phone')
+        db.session.commit()
+        flash('Profile updated successfully!', 'success')
+        return redirect(url_for('user_bp.profile'))
+
+    return render_template('user/profile.html')
 
