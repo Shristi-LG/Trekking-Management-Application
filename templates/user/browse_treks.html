@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Browse Treks{% endblock %}
+
+{% block content %}
+
+<h2 class="fw-bold mb-4">
+    <i class="bi bi-search text-success"></i> Browse Open Treks
+</h2>
+
+<!-- Search & Filter Form -->
+<div class="card p-3 mb-4">
+    <form method="GET" action="/user/treks">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Search</label>
+                <input type="text" name="search" class="form-control"
+                       placeholder="Trek name or location..."
+                       value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Difficulty</label>
+                <select name="difficulty" class="form-select">
+                    <option value="">All Difficulties</option>
+                    <option value="Easy"     {% if difficulty == 'Easy'     %}selected{% endif %}>Easy</option>
+                    <option value="Moderate" {% if difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+                    <option value="Hard"     {% if difficulty == 'Hard'     %}selected{% endif %}>Hard</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Location</label>
+                <input type="text" name="location" class="form-control"
+                       placeholder="e.g. Uttarakhand"
+                       value="{{ location }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+        </div>
+        {% if search or difficulty or location %}
+        <div class="mt-2">
+            <a href="/user/treks" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-x"></i> Clear Filters
+            </a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Trek Cards -->
+{% if treks %}
+<div class="row g-4">
+    {% for trek in treks %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+
+                <!-- Trek Name & Difficulty -->
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="fw-bold mb-0">{{ trek.name }}</h5>
+                    {% if trek.difficulty == 'Easy' %}
+                        <span class="badge bg-success">Easy</span>
+                    {% elif trek.difficulty == 'Moderate' %}
+                        <span class="badge bg-warning text-dark">Moderate</span>
+                    {% else %}
+                        <span class="badge bg-danger">Hard</span>
+                    {% endif %}
+                </div>
+
+                <!-- Trek Details -->
+                <p class="text-muted mb-1">
+                    <i class="bi bi-geo-alt"></i> {{ trek.location }}
+                </p>
+                <p class="text-muted mb-1">
+                    <i class="bi bi-calendar"></i>
+                    {{ trek.start_date }} → {{ trek.end_date }}
+                </p>
+                <p class="text-muted mb-1">
+                    <i class="bi bi-clock"></i> {{ trek.duration }} days
+                </p>
+                <p class="text-muted mb-2">
+                    <i class="bi bi-people"></i>
+                    <strong class="text-success">{{ trek.available_slots }}</strong>
+                    / {{ trek.total_slots }} slots available
+                </p>
+
+                {% if trek.description %}
+                <p class="text-muted small">
+                    {{ trek.description[:100] }}{% if trek.description|length > 100 %}...{% endif %}
+                </p>
+                {% endif %}
+
+            </div>
+
+            <!-- Book Button -->
+            <div class="card-footer bg-transparent">
+                {% if trek.id in booked_trek_ids %}
+                    <button class="btn btn-secondary w-100" disabled>
+                        <i class="bi bi-check-circle"></i> Already Booked
+                    </button>
+                {% elif trek.available_slots == 0 %}
+                    <button class="btn btn-outline-danger w-100" disabled>
+                        <i class="bi bi-x-circle"></i> Fully Booked
+                    </button>
+                {% else %}
+                    <form method="POST"
+                          action="/user/treks/{{ trek.id }}/book"
+                          onsubmit="return confirm('Book {{ trek.name }}?')">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-bookmark-plus"></i> Book This Trek
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-map display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">No Open Treks Found</h4>
+        <p class="text-muted">Try changing your search filters or check back later.</p>
+        <a href="/user/treks" class="btn btn-outline-success">Clear Filters</a>
+    </div>
+{% endif %}
+
+{% endblock %}
