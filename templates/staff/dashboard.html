@@ -46,69 +46,88 @@
     {% set fill_pct = (booking_count / trek.total_slots * 100) | int if trek.total_slots > 0 else 0 %}
 
     <div class="col-md-6 col-lg-4">
-        <div class="trek-staff-card h-100 d-flex flex-column">
+        <div class="trek-staff-card h-100 d-flex flex-column" style="border:none;">
 
             <!-- Card Header -->
-            <div class="trek-card-header">
-                <div class="d-flex justify-content-between align-items-start mb-2">
+            <div class="trek-card-header position-relative"
+                 {% if trek.image_url %}
+                 style="background: linear-gradient(135deg, rgba(20,40,30,0.85), rgba(45,106,79,0.6)), url('{{ trek.image_url }}') center/cover no-repeat; min-height: 120px; display: flex; flex-direction: column; justify-content: space-between;"
+                 {% else %}
+                 style="background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary)); min-height: 120px; display: flex; flex-direction: column; justify-content: space-between;"
+                 {% endif %}>
+                 
+                <div class="d-flex justify-content-between align-items-start w-100">
                     {% if trek.status == 'Open' %}
-                        <span class="badge" style="background:rgba(255,255,255,0.2); font-size:0.75rem;"><i class="bi bi-circle-fill me-1"></i> Open</span>
+                        <span class="badge" style="background:rgba(255,255,255,0.25); backdrop-filter: blur(4px); font-size:0.75rem;"><i class="bi bi-circle-fill me-1 text-white"></i> Open</span>
                     {% elif trek.status == 'Closed' %}
-                        <span class="badge" style="background:rgba(255,100,100,0.3); font-size:0.75rem;"><i class="bi bi-x-circle-fill me-1"></i> Closed</span>
+                        <span class="badge" style="background:rgba(255,100,100,0.6); backdrop-filter: blur(4px); font-size:0.75rem;"><i class="bi bi-x-circle-fill me-1 text-white"></i> Closed</span>
                     {% elif trek.status == 'Completed' %}
-                        <span class="badge" style="background:rgba(100,200,255,0.3); font-size:0.75rem;"><i class="bi bi-check-circle-fill me-1"></i> Completed</span>
+                        <span class="badge" style="background:rgba(100,200,255,0.5); backdrop-filter: blur(4px); font-size:0.75rem;"><i class="bi bi-check-circle-fill me-1 text-white"></i> Completed</span>
                     {% else %}
-                        <span class="badge" style="background:rgba(255,255,255,0.15); font-size:0.75rem;">{{ trek.status }}</span>
+                        <span class="badge" style="background:rgba(255,255,255,0.25); backdrop-filter: blur(4px); font-size:0.75rem;">{{ trek.status }}</span>
                     {% endif %}
-                    <span class="badge" style="background:rgba(255,255,255,0.15); font-size:0.75rem;">
-                        <i class="bi bi-clock"></i> {{ trek.duration }}d
+                    
+                    <span class="badge" style="background:rgba(0,0,0,0.4); backdrop-filter: blur(4px); font-size:0.75rem; border: 1px solid rgba(255,255,255,0.1);">
+                        <i class="bi bi-clock me-1"></i>{{ trek.duration }}d
                     </span>
                 </div>
-                <h5>{{ trek.name }}</h5>
-                <small style="opacity:0.8;"><i class="bi bi-geo-alt me-1"></i>{{ trek.location }}</small>
+                
+                <div class="mt-auto">
+                    <h5 class="fw-bold text-white mb-1" style="font-size: 1.25rem; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">{{ trek.name }}</h5>
+                    <small class="text-white" style="opacity:0.9; text-shadow: 0 1px 2px rgba(0,0,0,0.5);"><i class="bi bi-geo-alt-fill me-1"></i>{{ trek.location }}</small>
+                </div>
             </div>
 
             <!-- Card Body -->
-            <div class="p-3 flex-grow-1">
+            <div class="p-3 flex-grow-1 bg-white">
+                
+                <!-- Stat blocks -->
                 <div class="row g-2 mb-3">
-                    <div class="col-6 text-center p-2" style="background:#F7FBF9; border-radius:8px;">
-                        <div class="fw-bold" style="font-size:1.2rem; color:var(--clr-primary);">{{ booking_count }}</div>
-                        <small class="text-muted">Registered</small>
+                    <div class="col-6">
+                        <div class="p-2 text-center" style="background:#f8fafc; border: 1px solid #e2e8f0; border-radius:10px;">
+                            <div class="fw-bold" style="font-size:1.35rem; color:var(--clr-primary); line-height: 1.1;">{{ booking_count }}</div>
+                            <small class="text-muted fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.03em; text-transform: uppercase;">Registered</small>
+                        </div>
                     </div>
-                    <div class="col-6 text-center p-2" style="background:#F7FBF9; border-radius:8px;">
-                        <div class="fw-bold" style="font-size:1.2rem; color:var(--clr-slate);">{{ trek.available_slots }}</div>
-                        <small class="text-muted">Slots Left</small>
+                    <div class="col-6">
+                        <div class="p-2 text-center" style="background:#f8fafc; border: 1px solid #e2e8f0; border-radius:10px;">
+                            <div class="fw-bold" style="font-size:1.35rem; color:var(--clr-slate); line-height: 1.1;">{{ trek.available_slots }}</div>
+                            <small class="text-muted fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.03em; text-transform: uppercase;">Slots Left</small>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Slot Progress -->
                 <div class="mb-3">
-                    <div class="d-flex justify-content-between mb-1">
-                        <small class="text-muted">Capacity</small>
-                        <small class="text-muted fw-semibold">{{ fill_pct }}% full</small>
+                    <div class="d-flex justify-content-between mb-2">
+                        <small class="fw-bold text-dark" style="font-size: 0.8rem;">Capacity</small>
+                        <small class="fw-bold" style="color:var(--clr-primary); font-size: 0.8rem;">{{ fill_pct }}% Full</small>
                     </div>
-                    <div class="slot-bar">
-                        <div class="slot-bar-fill"
-                             style="width:{{ fill_pct }}%; background:{% if fill_pct < 50 %}var(--clr-primary-light){% elif fill_pct < 80 %}#F59E0B{% else %}#EF4444{% endif %};">
+                    <div class="slot-bar" style="height: 6px; background: #f1f5f9;">
+                        <div class="slot-bar-fill shadow-sm"
+                             style="width:{{ fill_pct }}%; background:{% if fill_pct < 50 %}var(--clr-primary-light){% elif fill_pct < 80 %}#F59E0B{% else %}#EF4444{% endif %}; border-radius: 50px;">
                         </div>
                     </div>
                 </div>
 
                 <!-- Dates -->
-                <div class="d-flex gap-2 mb-3">
-                    <small class="text-muted flex-fill text-center p-1" style="background:#F0FFF4; border-radius:6px; border:1px solid #C6F6D5;">
-                        <i class="bi bi-play-circle text-success"></i> {{ trek.start_date }}
-                    </small>
-                    <small class="text-muted flex-fill text-center p-1" style="background:#FFF5F5; border-radius:6px; border:1px solid #FED7D7;">
-                        <i class="bi bi-stop-circle text-danger"></i> {{ trek.end_date }}
-                    </small>
+                <div class="d-flex justify-content-between align-items-center py-2 px-3 mb-1" style="background: #f8fafc; border-radius: 8px;">
+                    <div class="text-center">
+                        <small class="d-block text-muted" style="font-size: 0.7rem; text-transform: uppercase; font-weight: 700;">Start</small>
+                        <span class="fw-semibold text-dark" style="font-size: 0.85rem;"><i class="bi bi-calendar-check text-success me-1"></i>{{ trek.start_date.strftime('%b %d') }}</span>
+                    </div>
+                    <div class="text-muted"><i class="bi bi-arrow-right"></i></div>
+                    <div class="text-center">
+                        <small class="d-block text-muted" style="font-size: 0.7rem; text-transform: uppercase; font-weight: 700;">End</small>
+                        <span class="fw-semibold text-dark" style="font-size: 0.85rem;"><i class="bi bi-calendar-x text-danger me-1"></i>{{ trek.end_date.strftime('%b %d') }}</span>
+                    </div>
                 </div>
             </div>
 
             <!-- Card Footer -->
-            <div class="p-3 border-top">
-                <a href="/staff/trek/{{ trek.id }}" class="btn btn-primary w-100">
-                    <i class="bi bi-eye me-1"></i> Manage Trek &amp; Participants
+            <div class="p-3 bg-white" style="border-top: 1px solid #f1f5f9;">
+                <a href="/staff/trek/{{ trek.id }}" class="btn w-100 fw-bold" style="background: #f1f5f9; color: var(--clr-primary-dark); border-radius: 10px; padding: 0.6rem;">
+                    Manage Operations <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
 

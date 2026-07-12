@@ -95,6 +95,7 @@ def add_trek():
         difficulty  = request.form.get('difficulty')
         duration    = request.form.get('duration')
         total_slots = int(request.form.get('total_slots'))
+        price       = int(request.form.get('price') or 0)
         start_date  = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
         end_date    = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
         description = request.form.get('description')
@@ -110,9 +111,11 @@ def add_trek():
             duration          = int(duration),
             total_slots       = total_slots,
             available_slots   = total_slots,
+            price             = price,
             start_date        = start_date,
             end_date          = end_date,
             description       = description,
+            image_url         = image_url,
             assigned_staff_id = int(staff_id) if staff_id else None,
             status            = 'Open' if staff_id else 'Pending'
         )
@@ -138,6 +141,7 @@ def edit_trek(trek_id):
         trek.difficulty  = request.form.get('difficulty')
         trek.duration    = int(request.form.get('duration'))
         trek.total_slots = int(request.form.get('total_slots'))
+        trek.price       = int(request.form.get('price') or 0)
         trek.start_date  = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
         trek.end_date    = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
         trek.description = request.form.get('description')

@@ -94,22 +94,30 @@
         <div class="form-section">
             <div class="form-section-title"><i class="bi bi-calendar-range"></i> Schedule & Capacity</div>
             <div class="row g-3">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label for="start_date" class="form-label">Start Date</label>
                     <input type="date" class="form-control" id="start_date" name="start_date"
                            value="{{ trek.start_date }}" required>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label for="end_date" class="form-label">End Date</label>
                     <input type="date" class="form-control" id="end_date" name="end_date"
                            value="{{ trek.end_date }}" required>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label for="total_slots" class="form-label">Total Slots</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-people"></i></span>
                         <input type="number" class="form-control" id="total_slots" name="total_slots"
                                value="{{ trek.total_slots }}" min="1" required>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="price" class="form-label">Price (₹)</label>
+                    <div class="input-group">
+                        <span class="input-group-text">₹</span>
+                        <input type="number" class="form-control" id="price" name="price"
+                               value="{{ trek.price }}" min="0" required>
                     </div>
                 </div>
             </div>

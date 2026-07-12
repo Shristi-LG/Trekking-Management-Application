@@ -77,7 +77,34 @@ def browse_treks():
                            location=location)
 
 
-# trek booking 
+# payment checkout page
+@user_bp.route('/treks/<int:trek_id>/payment')
+@login_required
+@user_required
+def payment_page(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    
+    if trek.status != 'Open':
+        flash('This trek is not open for booking.', 'danger')
+        return redirect(url_for('user_bp.browse_treks'))
+
+    if trek.available_slots <= 0:
+        flash('Sorry! No slots available for this trek.', 'danger')
+        return redirect(url_for('user_bp.browse_treks'))
+
+    existing = Booking.query.filter_by(
+        user_id=current_user.id,
+        trek_id=trek_id,
+        status='Booked'
+    ).first()
+    if existing:
+        flash('You have already booked this trek!', 'warning')
+        return redirect(url_for('user_bp.browse_treks'))
+        
+    return render_template('user/payment.html', trek=trek)
+
+
+# book a trek (handles the actual payment submission)
 @user_bp.route('/treks/<int:trek_id>/book', methods=['POST'])
 @login_required
 @user_required

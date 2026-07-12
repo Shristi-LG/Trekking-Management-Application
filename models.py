@@ -46,6 +46,7 @@ class Trek(db.Model):
     duration = db.Column(db.Integer, nullable=False)        
     total_slots = db.Column(db.Integer, nullable=False)
     available_slots = db.Column(db.Integer, nullable=False)
+    price = db.Column(db.Integer, default=0)
     status = db.Column(db.String(20), default='Pending', nullable=False) # Pending / Approved / Open / Closed / Completed
     start_date = db.Column(db.Date, nullable=False)
     end_date = db.Column(db.Date, nullable=False)
