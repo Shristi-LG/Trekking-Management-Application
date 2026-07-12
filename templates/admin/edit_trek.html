@@ -16,9 +16,32 @@
         </div>
 
         <div class="card p-4">
-            <form method="POST" action="/admin/treks/{{ trek.id }}/edit">
+            <form method="POST" action="/admin/treks/{{ trek.id }}/edit" enctype="multipart/form-data">
 
                 <div class="row g-3">
+
+                    <!-- Current Image Preview -->
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-image text-success"></i> Trek Image
+                        </label>
+
+                        {% if trek.image_url %}
+                        <div class="mb-2">
+        <                   img src="{{ trek.image_url }}"
+                                alt="Current trek image"
+                                style="height: 150px; object-fit: cover; border-radius: 8px;">
+                            <p class="text-muted small mt-1">Current image. Upload a new one to replace it.</p>
+                        </div>
+                        {% endif %}
+
+                        <input type="file"
+                            name="image"
+                            class="form-control"
+                            accept="image/*">
+                         <small class="text-muted">Leave empty to keep the current image.</small>
+                    </div>
+
 
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Trek Name</label>

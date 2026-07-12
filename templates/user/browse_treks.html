@@ -95,7 +95,13 @@
 
             <!-- Book Button -->
             <div class="card-footer bg-transparent">
-                {% if trek.id in booked_trek_ids %}
+                <div class="d-grid gap-2">
+                    <!-- View Details Button - always visible -->
+                    <a href="/user/treks/{{ trek.id }}"
+                        class="btn btn-outline-success">
+                            <i class="bi bi-eye"></i> View Details
+                    </a>
+                    {% if trek.id in booked_trek_ids %}
                     <button class="btn btn-secondary w-100" disabled>
                         <i class="bi bi-check-circle"></i> Already Booked
                     </button>
@@ -112,6 +118,7 @@
                         </button>
                     </form>
                 {% endif %}
+            </div>
             </div>
 
         </div>

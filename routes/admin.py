@@ -1,11 +1,31 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
-
+from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
+from datetime import datetime
+from werkzeug.utils import secure_filename
 from flask_login import login_required, current_user
 from models import db, User, Trek, Booking
 from werkzeug.security import generate_password_hash
 from functools import wraps
+import os, time
 
 admin_bp = Blueprint('admin_bp', __name__)
+
+#Check if uploaded file is an allowed image type
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
+
+
+#Save uploaded image and return its URL path
+def save_image(file):
+    if file and file.filename and allowed_file(file.filename):
+        # secure_filename removes dangerous characters from filename
+        filename = secure_filename(file.filename)
+        # Add timestamp so two files with same name don't overwrite each other
+        filename = f"{int(time.time())}_{filename}"
+        save_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+        file.save(save_path)
+        return f"/static/uploads/{filename}"
+    return None
 
 
 def admin_required(f):
@@ -75,10 +95,13 @@ def add_trek():
         difficulty  = request.form.get('difficulty')
         duration    = request.form.get('duration')
         total_slots = int(request.form.get('total_slots'))
-        start_date  = request.form.get('start_date')
-        end_date    = request.form.get('end_date')
+        start_date  = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
+        end_date    = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
         description = request.form.get('description')
         staff_id    = request.form.get('assigned_staff_id') or None
+
+        image_file = request.files.get('image')
+        image_url  = save_image(image_file)
 
         new_trek = Trek(
             name              = name,
@@ -115,12 +138,18 @@ def edit_trek(trek_id):
         trek.difficulty  = request.form.get('difficulty')
         trek.duration    = int(request.form.get('duration'))
         trek.total_slots = int(request.form.get('total_slots'))
-        trek.start_date  = request.form.get('start_date')
-        trek.end_date    = request.form.get('end_date')
+        trek.start_date  = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
+        trek.end_date    = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
         trek.description = request.form.get('description')
         trek.status      = request.form.get('status')
         staff_id         = request.form.get('assigned_staff_id') or None
         trek.assigned_staff_id = int(staff_id) if staff_id else None
+
+        # Only update image if a new one was uploaded
+        image_file = request.files.get('image')
+        new_image  = save_image(image_file)
+        if new_image:
+            trek.image_url = new_image
 
         db.session.commit()
         flash(f'Trek "{trek.name}" updated successfully!', 'success')

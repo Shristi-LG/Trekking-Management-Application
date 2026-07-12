@@ -179,3 +179,24 @@ def profile():
 
     return render_template('user/profile.html')
 
+# trek detail page
+@user_bp.route('/treks/<int:trek_id>')
+@login_required
+@user_required
+def trek_detail(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    # Check if user already has an active booking for this trek
+    already_booked = Booking.query.filter_by(
+        user_id=current_user.id,
+        trek_id=trek_id,
+        status='Booked'
+    ).first()
+    # Count total confirmed bookings
+    total_booked = Booking.query.filter_by(
+        trek_id=trek_id,
+        status='Booked'
+    ).count()
+    return render_template('user/trek_detail.html',
+                           trek=trek,
+                           already_booked=already_booked,
+                           total_booked=total_booked)
