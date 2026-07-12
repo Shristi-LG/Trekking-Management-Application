@@ -280,3 +280,22 @@ def bookings():
         )
     all_bookings = query.order_by(Booking.booking_date.desc()).all()
     return render_template('admin/bookings.html', bookings=all_bookings, search=search)
+
+
+# guide profile view for admin
+@admin_bp.route('/guide/<int:staff_id>')
+@login_required
+@admin_required
+def guide_profile(staff_id):
+    staff = User.query.get_or_404(staff_id)
+    if staff.role != 'staff':
+        flash('Not a valid staff member.', 'danger')
+        return redirect(url_for('admin_bp.staff'))
+
+    # Calculate successful treks
+    successful_treks = Trek.query.filter_by(
+        assigned_staff_id=staff.id, status='Completed'
+    ).count()
+
+    # Reuse the same template but user will be admin
+    return render_template('user/guide_profile.html', staff=staff, successful_treks=successful_treks)

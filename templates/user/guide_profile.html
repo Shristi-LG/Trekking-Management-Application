@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% block title %}{{ staff.name }} — Guide Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+    .guide-profile-card {
+        background: var(--clr-surface);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+        margin-top: 3rem;
+    }
+    
+    .profile-avatar-container {
+        position: relative;
+        text-align: center;
+        margin-top: -3rem; /* overlap effect */
+    }
+    
+    .profile-avatar {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        background-color: var(--clr-bg);
+    }
+    
+    .profile-avatar-placeholder {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        border: 5px solid white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        background-color: var(--clr-primary);
+        color: white;
+        font-size: 3rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    
+    .guide-tagline {
+        color: #e65100; /* Orange color matching screenshot */
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .social-btn {
+        border-radius: 20px;
+        padding: 0.4rem 1.2rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: white;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+        transition: transform 0.2s;
+    }
+    .social-btn:hover {
+        transform: translateY(-2px);
+        color: white;
+    }
+    .btn-ig { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+    .btn-fb { background: #1877f2; }
+    .btn-yt { background: #ff0000; }
+    .btn-email { background: #4a5568; }
+    
+    .stats-container {
+        border-top: 1px solid var(--clr-border);
+        background-color: #fafbfc;
+        padding: 2rem 0;
+    }
+    
+    .stat-box {
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 300;
+        margin-bottom: 0.2rem;
+    }
+    
+    .stat-label {
+        color: var(--clr-slate);
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .stat-number.exp { color: #e65100; }
+    .stat-number.treks { color: #2e7d32; }
+    .stat-number.rating { color: #1976d2; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Back Button -->
+<div class="mb-3">
+    <a href="javascript:history.back()" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="guide-profile-card">
+    <div class="row g-0 p-4 pt-5 align-items-center">
+        <!-- Avatar Column -->
+        <div class="col-md-3 text-center mb-4 mb-md-0">
+            <div class="profile-avatar-container">
+                {% if staff.profile_image_url %}
+                    <img src="{{ staff.profile_image_url }}" alt="{{ staff.name }}" class="profile-avatar">
+                {% else %}
+                    <div class="profile-avatar-placeholder">
+                        {{ staff.name[:1] | upper }}
+                    </div>
+                {% endif %}
+            </div>
+            {% if staff.experience_years %}
+            <div class="mt-3">
+                <span class="badge rounded-pill" style="background:#e65100; font-size:0.9rem; padding: 0.4rem 1rem;">
+                    {{ staff.experience_years }}+ Years
+                </span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Info Column -->
+        <div class="col-md-9 px-md-4">
+            <h2 class="fw-bold mb-1" style="color: var(--clr-dark);">{{ staff.name }}</h2>
+            
+            {% if staff.expertise %}
+            <div class="guide-tagline">{{ staff.expertise }}</div>
+            {% endif %}
+            
+            {% if staff.bio %}
+            <p class="text-muted mb-4" style="line-height: 1.8; font-size: 1.05rem;">
+                {{ staff.bio }}
+            </p>
+            {% else %}
+            <p class="text-muted mb-4">No biography provided yet.</p>
+            {% endif %}
+            
+            <!-- Social Links -->
+            <div class="d-flex flex-wrap">
+                {% if staff.instagram_url %}
+                <a href="{{ staff.instagram_url }}" target="_blank" class="social-btn btn-ig">
+                    <i class="bi bi-instagram"></i> @{{ staff.instagram_url.split('/')[-1] or 'instagram' }}
+                </a>
+                {% endif %}
+                
+                {% if staff.facebook_url %}
+                <a href="{{ staff.facebook_url }}" target="_blank" class="social-btn btn-fb">
+                    <i class="bi bi-facebook"></i> Facebook
+                </a>
+                {% endif %}
+                
+                {% if staff.youtube_url %}
+                <a href="{{ staff.youtube_url }}" target="_blank" class="social-btn btn-yt">
+                    <i class="bi bi-youtube"></i> YouTube
+                </a>
+                {% endif %}
+                
+                <a href="mailto:{{ staff.email }}" class="social-btn btn-email">
+                    <i class="bi bi-envelope"></i> Email
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stats Row -->
+    <div class="stats-container">
+        <div class="row g-0">
+            <!-- Experience -->
+            <div class="col-4 stat-box">
+                <div class="stat-number exp">{{ staff.experience_years or 0 }}+</div>
+                <div class="stat-label">Years Experience</div>
+                <div style="width: 30px; height: 2px; background: #ffe0b2; margin: 10px auto 0;"></div>
+            </div>
+            
+            <!-- Treks -->
+            <div class="col-4 stat-box border-start border-end">
+                <div class="stat-number treks">{{ successful_treks }}+</div>
+                <div class="stat-label">Successful Treks</div>
+                <div style="width: 30px; height: 2px; background: #c8e6c9; margin: 10px auto 0;"></div>
+            </div>
+            
+            <!-- Rating -->
+            <div class="col-4 stat-box">
+                <div class="stat-number rating">{{ staff.average_rating if staff.average_rating else '4.9' }}<i class="bi bi-star-fill fs-4 ms-1"></i></div>
+                <div class="stat-label">Average Rating</div>
+                <div style="width: 30px; height: 2px; background: #bbdefb; margin: 10px auto 0;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

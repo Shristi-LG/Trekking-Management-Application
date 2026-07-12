@@ -18,6 +18,16 @@ class User(db.Model, UserMixin):
     # For admin   -> always 'active'
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+    # Staff profile fields
+    profile_image_url = db.Column(db.String(300))
+    expertise = db.Column(db.String(200))
+    bio = db.Column(db.Text)
+    instagram_url = db.Column(db.String(200))
+    facebook_url = db.Column(db.String(200))
+    youtube_url = db.Column(db.String(200))
+    experience_years = db.Column(db.Integer, default=0)
+    average_rating = db.Column(db.Float, default=0.0)
+
     assigned_treks = db.relationship('Trek', backref='staff', lazy=True)
     bookings = db.relationship('Booking', backref='user', lazy=True)
 

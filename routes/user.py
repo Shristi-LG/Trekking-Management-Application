@@ -200,3 +200,21 @@ def trek_detail(trek_id):
                            trek=trek,
                            already_booked=already_booked,
                            total_booked=total_booked)
+
+
+# guide profile view
+@user_bp.route('/guide/<int:staff_id>')
+@login_required
+@user_required
+def guide_profile(staff_id):
+    staff = User.query.get_or_404(staff_id)
+    if staff.role != 'staff':
+        flash('Not a valid staff member.', 'danger')
+        return redirect(url_for('user_bp.browse_treks'))
+
+    # Calculate successful treks (treks guided by this staff that are 'Completed')
+    successful_treks = Trek.query.filter_by(
+        assigned_staff_id=staff.id, status='Completed'
+    ).count()
+
+    return render_template('user/guide_profile.html', staff=staff, successful_treks=successful_treks)

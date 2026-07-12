@@ -516,6 +516,7 @@
                 <a class="tm-nav-link" href="/user/profile"><i class="bi bi-person"></i> Profile</a>
             {% elif current_user.role == 'staff' %}
                 <a class="tm-nav-link" href="/staff/dashboard"><i class="bi bi-grid-1x2"></i> My Dashboard</a>
+                <a class="tm-nav-link" href="/staff/profile"><i class="bi bi-person"></i> My Profile</a>
             {% elif current_user.role == 'admin' %}
             {% endif %}
         {% endif %}

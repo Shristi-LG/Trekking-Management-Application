@@ -47,9 +47,15 @@
                 <tr>
                     <td>
                         <div class="d-flex align-items-center gap-2">
-                            <div class="avatar">{{ s.name[0] | upper }}</div>
+                            {% if s.profile_image_url %}
+                                <img src="{{ s.profile_image_url }}" alt="avatar" class="avatar" style="object-fit:cover;">
+                            {% else %}
+                                <div class="avatar">{{ s.name[0] | upper }}</div>
+                            {% endif %}
                             <div>
-                                <div class="fw-semibold" style="font-size:0.9rem;">{{ s.name }}</div>
+                                <div class="fw-semibold" style="font-size:0.9rem;">
+                                    <a href="/admin/guide/{{ s.id }}" class="text-decoration-none text-dark">{{ s.name }} <i class="bi bi-box-arrow-up-right small text-primary ms-1"></i></a>
+                                </div>
                                 <small class="text-muted">ID #{{ s.id }}</small>
                             </div>
                         </div>

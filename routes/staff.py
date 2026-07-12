@@ -1,9 +1,27 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_required, current_user
 from models import db, User, Trek, Booking
 from functools import wraps
+from werkzeug.utils import secure_filename
+import os
+import time
 
 staff_bp = Blueprint('staff_bp', __name__)
+
+# Check if uploaded file is an allowed image type
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
+
+# Save uploaded image and return its URL path
+def save_image(file):
+    if file and file.filename and allowed_file(file.filename):
+        filename = secure_filename(file.filename)
+        filename = f"{int(time.time())}_{filename}"
+        save_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+        file.save(save_path)
+        return f"/static/uploads/{filename}"
+    return None
 
 
 def staff_required(f):
@@ -123,3 +141,40 @@ def update_status(trek_id):
     db.session.commit()
     flash(f'Trek status updated to "{new_status}"!', 'success')
     return redirect(url_for('staff_bp.trek_detail', trek_id=trek_id))
+
+
+# staff edit profile
+@staff_bp.route('/profile', methods=['GET', 'POST'])
+@login_required
+@staff_required
+def profile():
+    if request.method == 'POST':
+        current_user.name = request.form.get('name')
+        current_user.phone = request.form.get('phone')
+        current_user.expertise = request.form.get('expertise')
+        current_user.bio = request.form.get('bio')
+        current_user.instagram_url = request.form.get('instagram_url')
+        current_user.facebook_url = request.form.get('facebook_url')
+        current_user.youtube_url = request.form.get('youtube_url')
+        
+        experience_years = request.form.get('experience_years')
+        if experience_years and experience_years.isdigit():
+            current_user.experience_years = int(experience_years)
+            
+        average_rating = request.form.get('average_rating')
+        if average_rating:
+            try:
+                current_user.average_rating = float(average_rating)
+            except ValueError:
+                pass
+        
+        image_file = request.files.get('image')
+        new_image = save_image(image_file)
+        if new_image:
+            current_user.profile_image_url = new_image
+
+        db.session.commit()
+        flash('Profile updated successfully!', 'success')
+        return redirect(url_for('staff_bp.profile'))
+
+    return render_template('staff/profile.html')
