@@ -1,123 +1,276 @@
 {% extends 'base.html' %}
+{% block title %}Register — TrekManager{% endblock %}
 
-{% block title %}Register{% endblock %}
+{% block extra_css %}
+<style>
+    body { background: #0f2418; }
+    .main-wrap { padding: 0; }
+
+    .auth-shell {
+        min-height: calc(100vh - 62px - 52px);
+        display: flex;
+    }
+
+    .auth-panel-left {
+        flex: 1;
+        background: linear-gradient(160deg, #1B4332 0%, #2D6A4F 50%, #40916C 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 4rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-panel-left::before {
+        content: '';
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        top: -100px;
+        right: -100px;
+    }
+
+    .auth-panel-right {
+        width: 500px;
+        min-width: 500px;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2.5rem;
+        overflow-y: auto;
+    }
+
+    .auth-form-wrap { width: 100%; max-width: 400px; }
+
+    .auth-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255,255,255,0.15);
+        color: white;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 5px 14px;
+        border-radius: 50px;
+        margin-bottom: 1.5rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    .auth-headline {
+        font-size: 2.4rem;
+        font-weight: 800;
+        color: white;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .auth-sub {
+        color: rgba(255,255,255,0.7);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        position: relative;
+        z-index: 1;
+        max-width: 340px;
+    }
+
+    .auth-features { list-style: none; padding: 0; margin: 2rem 0 0; position: relative; z-index: 1; }
+    .auth-features li {
+        color: rgba(255,255,255,0.8);
+        font-size: 0.88rem;
+        margin-bottom: 0.65rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .auth-features li i { color: #95D5B2; font-size: 1rem; flex-shrink: 0; }
+
+    .form-title { font-size: 1.55rem; font-weight: 800; color: #1A202C; margin-bottom: 0.3rem; }
+    .form-subtitle { font-size: 0.875rem; color: #718096; margin-bottom: 1.5rem; }
+
+    .auth-form-wrap .form-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #4A5568;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .role-card {
+        border: 2px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+    }
+
+    .role-card:hover { border-color: #52B788; background: #F0FFF4; }
+
+    .role-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .role-card input[type="radio"]:checked + .role-card-label {
+        color: var(--clr-primary);
+    }
+
+    .role-card:has(input:checked) {
+        border-color: var(--clr-primary);
+        background: #F0FFF4;
+    }
+
+    .role-icon { font-size: 1.8rem; margin-bottom: 0.4rem; }
+
+    .btn-auth {
+        height: 46px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        background: linear-gradient(135deg, #1B4332, #2D6A4F);
+        border: none;
+        border-radius: 9px;
+        transition: all 0.25s ease;
+    }
+
+    .btn-auth:hover {
+        background: linear-gradient(135deg, #0f2418, #1B4332);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(27,67,50,0.35);
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 1.25rem 0;
+        color: #CBD5E0;
+        font-size: 0.8rem;
+    }
+
+    .divider::before, .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #E2E8F0;
+    }
+
+    @media (max-width: 768px) {
+        .auth-panel-left { display: none; }
+        .auth-panel-right { width: 100%; min-width: 0; padding: 2rem 1.25rem; }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center mt-4">
-    <div class="col-md-6">
+<div class="auth-shell">
 
-        <div class="card p-4">
-            <!-- Header -->
-            <div class="text-center mb-4">
-                <i class="bi bi-person-plus display-4 text-success"></i>
-                <h3 class="mt-2 fw-bold">Create an Account</h3>
-                <p class="text-muted">Join TrekManager today</p>
+    <!-- Left Panel -->
+    <div class="auth-panel-left">
+        <span class="auth-badge"><i class="bi bi-mountain-snow"></i> TrekManager</span>
+        <h1 class="auth-headline">Join the<br>Adventure<br>Community.</h1>
+        <p class="auth-sub">
+            Register as a Trekker or Trek Staff and be part of an organized, thrilling mountain experience.
+        </p>
+        <ul class="auth-features">
+            <li><i class="bi bi-person-hiking"></i> Trekkers: browse, book & track treks</li>
+            <li><i class="bi bi-person-badge"></i> Staff: get assigned & manage treks</li>
+            <li><i class="bi bi-shield-check"></i> Secure, role-based access control</li>
+            <li><i class="bi bi-clock-history"></i> Full history and status tracking</li>
+        </ul>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="auth-panel-right">
+        <div class="auth-form-wrap">
+            <div class="mb-1" style="color:var(--clr-primary); font-size:2rem;">
+                <i class="bi bi-person-plus"></i>
             </div>
+            <h2 class="form-title">Create Account</h2>
+            <p class="form-subtitle">Join TrekManager today — it's free!</p>
 
-            <!-- Register Form -->
             <form method="POST" action="/register">
-
-                <!-- Full Name -->
                 <div class="mb-3">
-                    <label for="name" class="form-label fw-semibold">Full Name</label>
+                    <label for="name" class="form-label">Full Name</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-person"></i></span>
-                        <input type="text"
-                               class="form-control"
-                               id="name"
-                               name="name"
-                               placeholder="Your full name"
-                               required>
+                        <input type="text" class="form-control" id="name" name="name"
+                               placeholder="Your full name" required>
                     </div>
                 </div>
 
-                <!-- Email -->
                 <div class="mb-3">
-                    <label for="email" class="form-label fw-semibold">Email Address</label>
+                    <label for="email" class="form-label">Email Address</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                        <input type="email"
-                               class="form-control"
-                               id="email"
-                               name="email"
-                               placeholder="you@example.com"
-                               required>
+                        <input type="email" class="form-control" id="email" name="email"
+                               placeholder="you@example.com" required>
                     </div>
                 </div>
 
-                <!-- Phone -->
                 <div class="mb-3">
-                    <label for="phone" class="form-label fw-semibold">Phone Number</label>
+                    <label for="phone" class="form-label">Phone Number</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-phone"></i></span>
-                        <input type="text"
-                               class="form-control"
-                               id="phone"
-                               name="phone"
+                        <input type="text" class="form-control" id="phone" name="phone"
                                placeholder="e.g. 9876543210">
                     </div>
                 </div>
 
-                <!-- Password -->
                 <div class="mb-3">
-                    <label for="password" class="form-label fw-semibold">Password</label>
+                    <label for="password" class="form-label">Password</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                        <input type="password"
-                               class="form-control"
-                               id="password"
-                               name="password"
-                               placeholder="Choose a strong password"
-                               required
-                               minlength="6">
+                        <input type="password" class="form-control" id="password" name="password"
+                               placeholder="Min. 6 characters" required minlength="6">
                     </div>
                 </div>
 
                 <!-- Role Selection -->
                 <div class="mb-4">
-                    <label class="form-label fw-semibold">Register As</label>
+                    <label class="form-label">Register As</label>
                     <div class="d-flex gap-3">
-
-                        <div class="form-check border rounded p-3 flex-fill text-center">
-                            <input class="form-check-input" type="radio"
-                                   name="role" id="roleUser" value="user" checked>
-                            <label class="form-check-label d-block mt-1" for="roleUser">
-                                <i class="bi bi-person-hiking display-6 text-success"></i>
-                                <div class="fw-semibold">Trekker</div>
-                                <small class="text-muted">Browse & book treks</small>
-                            </label>
-                        </div>
-
-                        <div class="form-check border rounded p-3 flex-fill text-center">
-                            <input class="form-check-input" type="radio"
-                                   name="role" id="roleStaff" value="staff">
-                            <label class="form-check-label d-block mt-1" for="roleStaff">
-                                <i class="bi bi-person-badge display-6 text-primary"></i>
-                                <div class="fw-semibold">Trek Staff</div>
-                                <small class="text-muted">Needs admin approval</small>
-                            </label>
-                        </div>
-
+                        <label class="role-card flex-fill">
+                            <input type="radio" name="role" value="user" checked>
+                            <div class="role-icon"><i class="bi bi-person-walking"></i></div>
+                            <div class="fw-bold" style="font-size:0.9rem; color:#1A202C;">Trekker</div>
+                            <small class="text-muted" style="font-size:0.78rem;">Browse &amp; book treks</small>
+                        </label>
+                        <label class="role-card flex-fill">
+                            <input type="radio" name="role" value="staff">
+                            <div class="role-icon"><i class="bi bi-person-badge"></i></div>
+                            <div class="fw-bold" style="font-size:0.9rem; color:#1A202C;">Trek Staff</div>
+                            <small class="text-muted" style="font-size:0.78rem;">Needs admin approval</small>
+                        </label>
                     </div>
                 </div>
 
-                <!-- Submit -->
                 <div class="d-grid">
-                    <button type="submit" class="btn btn-primary btn-lg">
-                        <i class="bi bi-check-circle"></i> Create Account
+                    <button type="submit" class="btn btn-primary btn-auth text-white">
+                        <i class="bi bi-check-circle me-2"></i> Create Account
                     </button>
                 </div>
-
             </form>
 
-            <!-- Login Link -->
-            <hr>
-            <p class="text-center mb-0">
+            <div class="divider">or</div>
+
+            <p class="text-center mb-0" style="font-size:0.875rem; color:#718096;">
                 Already have an account?
-                <a href="/login" class="text-success fw-semibold">Login here</a>
+                <a href="/login" style="color:var(--clr-primary); font-weight:600;">Sign in →</a>
             </p>
         </div>
-
     </div>
+
 </div>
 {% endblock %}

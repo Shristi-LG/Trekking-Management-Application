@@ -1,138 +1,233 @@
 {% extends 'base.html' %}
-{% block title %}Browse Treks{% endblock %}
+{% block title %}Browse Treks — TrekManager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-card {
+        background: var(--clr-surface);
+        border: 1px solid var(--clr-border);
+        border-radius: var(--radius-card);
+        padding: 1.4rem;
+        box-shadow: var(--shadow-card);
+        position: sticky;
+        top: 80px;
+    }
+
+    .filter-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--clr-slate);
+        margin-bottom: 0.5rem;
+    }
+
+    .trek-card {
+        border: 1px solid var(--clr-border);
+        border-radius: var(--radius-card);
+        overflow: hidden;
+        background: var(--clr-surface);
+        box-shadow: var(--shadow-card);
+        transition: var(--transition);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .trek-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+
+    .trek-card-img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+    }
+
+    .trek-card-img-placeholder {
+        width: 100%;
+        height: 180px;
+        background: linear-gradient(135deg, #1B4332, #40916C);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: rgba(255,255,255,0.25);
+    }
+
+    .trek-card-body { padding: 1.1rem; flex: 1; display: flex; flex-direction: column; }
+    .trek-card-footer { padding: 0.85rem 1.1rem; border-top: 1px solid var(--clr-border); }
+
+    .trek-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .trek-meta-item { font-size: 0.78rem; color: var(--clr-muted); display: flex; align-items: center; gap: 4px; }
+
+    .slot-mini { height: 4px; border-radius: 4px; background: #E2E8F0; overflow: hidden; margin-top: 0.5rem; }
+    .slot-mini-fill { height: 100%; border-radius: 4px; }
+
+    .result-count {
+        font-size: 0.85rem;
+        color: var(--clr-muted);
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
 
-<h2 class="fw-bold mb-4">
-    <i class="bi bi-search text-success"></i> Browse Open Treks
-</h2>
-
-<!-- Search & Filter Form -->
-<div class="card p-3 mb-4">
-    <form method="GET" action="/user/treks">
-        <div class="row g-2 align-items-end">
-            <div class="col-md-4">
-                <label class="form-label fw-semibold">Search</label>
-                <input type="text" name="search" class="form-control"
-                       placeholder="Trek name or location..."
-                       value="{{ search }}">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label fw-semibold">Difficulty</label>
-                <select name="difficulty" class="form-select">
-                    <option value="">All Difficulties</option>
-                    <option value="Easy"     {% if difficulty == 'Easy'     %}selected{% endif %}>Easy</option>
-                    <option value="Moderate" {% if difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
-                    <option value="Hard"     {% if difficulty == 'Hard'     %}selected{% endif %}>Hard</option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label fw-semibold">Location</label>
-                <input type="text" name="location" class="form-control"
-                       placeholder="e.g. Uttarakhand"
-                       value="{{ location }}">
-            </div>
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-success w-100">
-                    <i class="bi bi-search"></i> Filter
-                </button>
-            </div>
-        </div>
-        {% if search or difficulty or location %}
-        <div class="mt-2">
-            <a href="/user/treks" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-x"></i> Clear Filters
-            </a>
-        </div>
-        {% endif %}
-    </form>
+<div class="page-header" style="margin-bottom:1.25rem;">
+    <div>
+        <h2><i class="bi bi-compass me-2" style="color:var(--clr-primary);"></i>Browse Treks</h2>
+        <p class="page-subtitle">Discover and book your next mountain adventure.</p>
+    </div>
 </div>
 
-<!-- Trek Cards -->
-{% if treks %}
 <div class="row g-4">
-    {% for trek in treks %}
-    <div class="col-md-6 col-lg-4">
-        <div class="card h-100">
-            <div class="card-body">
 
-                <!-- Trek Name & Difficulty -->
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <h5 class="fw-bold mb-0">{{ trek.name }}</h5>
-                    {% if trek.difficulty == 'Easy' %}
-                        <span class="badge bg-success">Easy</span>
-                    {% elif trek.difficulty == 'Moderate' %}
-                        <span class="badge bg-warning text-dark">Moderate</span>
-                    {% else %}
-                        <span class="badge bg-danger">Hard</span>
+    <!-- Filter Sidebar -->
+    <div class="col-lg-3">
+        <div class="filter-card">
+            <form method="GET" action="/user/treks">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span style="font-weight:700; font-size:0.9rem;"><i class="bi bi-funnel me-1"></i> Filters</span>
+                    {% if search or difficulty or location %}
+                        <a href="/user/treks" class="btn btn-sm" style="font-size:0.75rem; color:var(--clr-earth); padding:2px 8px;">
+                            Clear all
+                        </a>
                     {% endif %}
                 </div>
 
-                <!-- Trek Details -->
-                <p class="text-muted mb-1">
-                    <i class="bi bi-geo-alt"></i> {{ trek.location }}
-                </p>
-                <p class="text-muted mb-1">
-                    <i class="bi bi-calendar"></i>
-                    {{ trek.start_date }} → {{ trek.end_date }}
-                </p>
-                <p class="text-muted mb-1">
-                    <i class="bi bi-clock"></i> {{ trek.duration }} days
-                </p>
-                <p class="text-muted mb-2">
-                    <i class="bi bi-people"></i>
-                    <strong class="text-success">{{ trek.available_slots }}</strong>
-                    / {{ trek.total_slots }} slots available
-                </p>
+                <div class="mb-3">
+                    <div class="filter-label">Search</div>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" name="search" class="form-control" placeholder="Name or location..."
+                               value="{{ search }}">
+                    </div>
+                </div>
 
-                {% if trek.description %}
-                <p class="text-muted small">
-                    {{ trek.description[:100] }}{% if trek.description|length > 100 %}...{% endif %}
-                </p>
-                {% endif %}
+                <div class="mb-3">
+                    <div class="filter-label">Difficulty</div>
+                    <select name="difficulty" class="form-select form-select-sm">
+                        <option value="">All Levels</option>
+                        <option value="Easy"     {% if difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                        <option value="Moderate" {% if difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+                        <option value="Hard"     {% if difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+                    </select>
+                </div>
 
-            </div>
+                <div class="mb-4">
+                    <div class="filter-label">Location</div>
+                    <input type="text" name="location" class="form-control form-control-sm"
+                           placeholder="e.g. Himachal Pradesh" value="{{ location }}">
+                </div>
 
-            <!-- Book Button -->
-            <div class="card-footer bg-transparent">
-                <div class="d-grid gap-2">
-                    <!-- View Details Button - always visible -->
-                    <a href="/user/treks/{{ trek.id }}"
-                        class="btn btn-outline-success">
-                            <i class="bi bi-eye"></i> View Details
-                    </a>
-                    {% if trek.id in booked_trek_ids %}
-                    <button class="btn btn-secondary w-100" disabled>
-                        <i class="bi bi-check-circle"></i> Already Booked
-                    </button>
-                {% elif trek.available_slots == 0 %}
-                    <button class="btn btn-outline-danger w-100" disabled>
-                        <i class="bi bi-x-circle"></i> Fully Booked
-                    </button>
-                {% else %}
-                    <form method="POST"
-                          action="/user/treks/{{ trek.id }}/book"
-                          onsubmit="return confirm('Book {{ trek.name }}?')">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="bi bi-bookmark-plus"></i> Book This Trek
-                        </button>
-                    </form>
-                {% endif %}
-            </div>
-            </div>
-
+                <button type="submit" class="btn btn-primary btn-sm w-100">
+                    <i class="bi bi-search me-1"></i> Apply Filters
+                </button>
+            </form>
         </div>
     </div>
-    {% endfor %}
-</div>
 
-{% else %}
-    <div class="text-center py-5">
-        <i class="bi bi-map display-1 text-muted"></i>
-        <h4 class="mt-3 text-muted">No Open Treks Found</h4>
-        <p class="text-muted">Try changing your search filters or check back later.</p>
-        <a href="/user/treks" class="btn btn-outline-success">Clear Filters</a>
+    <!-- Trek Cards Grid -->
+    <div class="col-lg-9">
+
+        <div class="result-count">
+            {% if treks %}
+                Found <strong>{{ treks|length }}</strong> open trek{% if treks|length != 1 %}s{% endif %}
+                {% if search or difficulty or location %} matching your filters{% endif %}
+            {% endif %}
+        </div>
+
+        {% if treks %}
+        <div class="row g-3">
+            {% for trek in treks %}
+            {% set fill_pct = ((trek.total_slots - trek.available_slots) / trek.total_slots * 100) | int if trek.total_slots > 0 else 0 %}
+
+            <div class="col-sm-6 col-xl-4">
+                <div class="trek-card">
+                    {% if trek.image_url %}
+                        <img src="{{ trek.image_url }}" alt="{{ trek.name }}" class="trek-card-img">
+                    {% else %}
+                        <div class="trek-card-img-placeholder"><i class="bi bi-mountain-fill"></i></div>
+                    {% endif %}
+
+                    <div class="trek-card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            {% if trek.difficulty == 'Easy' %}
+                                <span class="badge badge-easy"><i class="bi bi-tree-fill me-1"></i> Easy</span>
+                            {% elif trek.difficulty == 'Moderate' %}
+                                <span class="badge badge-moderate"><i class="bi bi-activity me-1"></i> Moderate</span>
+                            {% else %}
+                                <span class="badge badge-hard"><i class="bi bi-fire me-1"></i> Hard</span>
+                            {% endif %}
+                            <small class="text-muted fw-semibold">{{ trek.duration }}d</small>
+                        </div>
+
+                        <div class="fw-bold mb-1" style="font-size:1rem; line-height:1.35;">{{ trek.name }}</div>
+
+                        <div class="trek-meta">
+                            <span class="trek-meta-item"><i class="bi bi-geo-alt"></i>{{ trek.location }}</span>
+                            <span class="trek-meta-item"><i class="bi bi-calendar"></i>{{ trek.start_date }}</span>
+                        </div>
+
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">{{ trek.available_slots }} slots left</small>
+                                <small class="text-muted">{{ fill_pct }}% full</small>
+                            </div>
+                            <div class="slot-mini">
+                                <div class="slot-mini-fill"
+                                     style="width:{{ fill_pct }}%; background:{% if fill_pct < 50 %}var(--clr-primary-light){% elif fill_pct < 80 %}#F59E0B{% else %}#EF4444{% endif %};">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="trek-card-footer">
+                        {% if trek.id in booked_trek_ids %}
+                            <div class="d-flex gap-2">
+                                <span class="btn btn-sm flex-fill" style="background:#D1FAE5; color:#065F46; border:1px solid #A7F3D0; cursor:default;">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Booked
+                                </span>
+                                <a href="/user/treks/{{ trek.id }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </div>
+                        {% elif trek.available_slots == 0 %}
+                            <div class="d-flex gap-2">
+                                <span class="btn btn-sm flex-fill" style="background:#FEE2E2; color:#991B1B; border:1px solid #FCA5A5; cursor:default;">
+                                    <i class="bi bi-x-circle me-1"></i> Fully Booked
+                                </span>
+                                <a href="/user/treks/{{ trek.id }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="d-flex gap-2">
+                                <a href="/user/treks/{{ trek.id }}" class="btn btn-primary btn-sm flex-fill">
+                                    <i class="bi bi-bookmark-plus me-1"></i> View &amp; Book
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-compass fs-1 d-block mb-3" style="color:var(--clr-primary-light); opacity:0.5;"></i>
+            <h5 class="fw-bold">No Treks Found</h5>
+            <p class="text-muted">
+                {% if search or difficulty or location %}
+                    No treks matched your filters. <a href="/user/treks" style="color:var(--clr-primary);">Clear filters</a>
+                {% else %}
+                    No open treks available right now. Check back soon!
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+
     </div>
-{% endif %}
+</div>
 
 {% endblock %}

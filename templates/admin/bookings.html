@@ -7,6 +7,32 @@
     <i class="bi bi-bookmark-check text-info"></i> All Bookings
 </h2>
 
+<!-- Search Bar -->
+<form method="GET" action="/admin/bookings" class="mb-4">
+    <div class="input-group">
+        <span class="input-group-text bg-white">
+            <i class="bi bi-search text-muted"></i>
+        </span>
+        <input type="text"
+               name="search"
+               class="form-control"
+               placeholder="Search by user name or trek name..."
+               value="{{ search }}">
+        <button class="btn btn-primary" type="submit">Search</button>
+        {% if search %}
+            <a href="/admin/bookings" class="btn btn-outline-secondary">Clear</a>
+        {% endif %}
+    </div>
+</form>
+
+<!-- Results count -->
+{% if search %}
+<p class="text-muted mb-3">
+    Showing <strong>{{ bookings|length }}</strong> result(s) for
+    "<strong>{{ search }}</strong>"
+</p>
+{% endif %}
+
 <div class="card">
     <div class="card-body p-0">
         <table class="table table-hover mb-0">
@@ -39,7 +65,11 @@
                 {% else %}
                 <tr>
                     <td colspan="5" class="text-center text-muted py-4">
-                        No bookings yet.
+                        {% if search %}
+                            No bookings found for "<strong>{{ search }}</strong>".
+                        {% else %}
+                            No bookings yet.
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -49,4 +79,3 @@
 </div>
 
 {% endblock %}
-

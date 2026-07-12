@@ -1,101 +1,133 @@
 {% extends 'base.html' %}
-{% block title %}Staff Dashboard{% endblock %}
+{% block title %}Staff Dashboard — TrekManager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .trek-staff-card {
+        border-radius: var(--radius-card);
+        border: 1px solid var(--clr-border);
+        box-shadow: var(--shadow-card);
+        background: var(--clr-surface);
+        transition: var(--transition);
+        overflow: hidden;
+    }
+
+    .trek-staff-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+
+    .trek-card-header {
+        background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary));
+        padding: 1.2rem 1.4rem;
+        color: white;
+    }
+
+    .trek-card-header h5 { color: white; font-size: 1.05rem; margin: 0; }
+
+    .slot-bar { height: 8px; border-radius: 50px; background: #E2E8F0; overflow: hidden; }
+    .slot-bar-fill { height: 100%; border-radius: 50px; transition: width 0.5s ease; }
+</style>
+{% endblock %}
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<!-- Welcome Banner -->
+<div class="page-header">
     <div>
-        <h2 class="fw-bold mb-0">
-            <i class="bi bi-person-badge text-warning"></i> Staff Dashboard
-        </h2>
-        <p class="text-muted">Welcome, {{ current_user.name }}!</p>
+        <h2><i class="bi bi-grid-1x2 me-2" style="color:var(--clr-primary);"></i>Staff Dashboard</h2>
+        <p class="page-subtitle">Welcome, <strong>{{ current_user.name }}</strong>! Here are your assigned treks.</p>
     </div>
 </div>
 
 {% if trek_data %}
 
-    <div class="row g-4">
-        {% for item in trek_data %}
-        <div class="col-md-6">
-            <div class="card h-100">
-                <div class="card-body">
+<div class="row g-4">
+    {% for item in trek_data %}
+    {% set trek = item.trek %}
+    {% set booking_count = item.booking_count %}
+    {% set fill_pct = (booking_count / trek.total_slots * 100) | int if trek.total_slots > 0 else 0 %}
 
-                    <!-- Trek Name & Status -->
-                    <div class="d-flex justify-content-between align-items-start mb-2">
-                        <h5 class="fw-bold">
-                            <i class="bi bi-map text-success"></i>
-                            {{ item.trek.name }}
-                        </h5>
-                        {% if item.trek.status == 'Open' %}
-                            <span class="badge bg-success">Open</span>
-                        {% elif item.trek.status == 'Closed' %}
-                            <span class="badge bg-danger">Closed</span>
-                        {% elif item.trek.status == 'Completed' %}
-                            <span class="badge bg-info">Completed</span>
-                        {% else %}
-                            <span class="badge bg-secondary">{{ item.trek.status }}</span>
-                        {% endif %}
+    <div class="col-md-6 col-lg-4">
+        <div class="trek-staff-card h-100 d-flex flex-column">
+
+            <!-- Card Header -->
+            <div class="trek-card-header">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    {% if trek.status == 'Open' %}
+                        <span class="badge" style="background:rgba(255,255,255,0.2); font-size:0.75rem;"><i class="bi bi-circle-fill me-1"></i> Open</span>
+                    {% elif trek.status == 'Closed' %}
+                        <span class="badge" style="background:rgba(255,100,100,0.3); font-size:0.75rem;"><i class="bi bi-x-circle-fill me-1"></i> Closed</span>
+                    {% elif trek.status == 'Completed' %}
+                        <span class="badge" style="background:rgba(100,200,255,0.3); font-size:0.75rem;"><i class="bi bi-check-circle-fill me-1"></i> Completed</span>
+                    {% else %}
+                        <span class="badge" style="background:rgba(255,255,255,0.15); font-size:0.75rem;">{{ trek.status }}</span>
+                    {% endif %}
+                    <span class="badge" style="background:rgba(255,255,255,0.15); font-size:0.75rem;">
+                        <i class="bi bi-clock"></i> {{ trek.duration }}d
+                    </span>
+                </div>
+                <h5>{{ trek.name }}</h5>
+                <small style="opacity:0.8;"><i class="bi bi-geo-alt me-1"></i>{{ trek.location }}</small>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-3 flex-grow-1">
+                <div class="row g-2 mb-3">
+                    <div class="col-6 text-center p-2" style="background:#F7FBF9; border-radius:8px;">
+                        <div class="fw-bold" style="font-size:1.2rem; color:var(--clr-primary);">{{ booking_count }}</div>
+                        <small class="text-muted">Registered</small>
                     </div>
+                    <div class="col-6 text-center p-2" style="background:#F7FBF9; border-radius:8px;">
+                        <div class="fw-bold" style="font-size:1.2rem; color:var(--clr-slate);">{{ trek.available_slots }}</div>
+                        <small class="text-muted">Slots Left</small>
+                    </div>
+                </div>
 
-                    <!-- Trek Info -->
-                    <p class="mb-1 text-muted">
-                        <i class="bi bi-geo-alt"></i> {{ item.trek.location }}
-                    </p>
-                    <p class="mb-1 text-muted">
-                        <i class="bi bi-calendar"></i>
-                        {{ item.trek.start_date }} → {{ item.trek.end_date }}
-                    </p>
-                    <p class="mb-1 text-muted">
-                        <i class="bi bi-bar-chart"></i> {{ item.trek.difficulty }}
-                    </p>
-
-                    <hr>
-
-                    <!-- Stats Row -->
-                    <div class="row text-center">
-                        <div class="col-4">
-                            <div class="fw-bold text-success fs-4">
-                                {{ item.trek.available_slots }}
-                            </div>
-                            <small class="text-muted">Available Slots</small>
-                        </div>
-                        <div class="col-4">
-                            <div class="fw-bold text-primary fs-4">
-                                {{ item.booking_count }}
-                            </div>
-                            <small class="text-muted">Booked</small>
-                        </div>
-                        <div class="col-4">
-                            <div class="fw-bold text-secondary fs-4">
-                                {{ item.trek.total_slots }}
-                            </div>
-                            <small class="text-muted">Total Slots</small>
+                <!-- Slot Progress -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small class="text-muted">Capacity</small>
+                        <small class="text-muted fw-semibold">{{ fill_pct }}% full</small>
+                    </div>
+                    <div class="slot-bar">
+                        <div class="slot-bar-fill"
+                             style="width:{{ fill_pct }}%; background:{% if fill_pct < 50 %}var(--clr-primary-light){% elif fill_pct < 80 %}#F59E0B{% else %}#EF4444{% endif %};">
                         </div>
                     </div>
+                </div>
 
-                    <hr>
-
-                    <!-- View Details Button -->
-                    <a href="/staff/trek/{{ item.trek.id }}"
-                       class="btn btn-primary w-100">
-                        <i class="bi bi-eye"></i> Manage Trek & View Participants
-                    </a>
-
+                <!-- Dates -->
+                <div class="d-flex gap-2 mb-3">
+                    <small class="text-muted flex-fill text-center p-1" style="background:#F0FFF4; border-radius:6px; border:1px solid #C6F6D5;">
+                        <i class="bi bi-play-circle text-success"></i> {{ trek.start_date }}
+                    </small>
+                    <small class="text-muted flex-fill text-center p-1" style="background:#FFF5F5; border-radius:6px; border:1px solid #FED7D7;">
+                        <i class="bi bi-stop-circle text-danger"></i> {{ trek.end_date }}
+                    </small>
                 </div>
             </div>
+
+            <!-- Card Footer -->
+            <div class="p-3 border-top">
+                <a href="/staff/trek/{{ trek.id }}" class="btn btn-primary w-100">
+                    <i class="bi bi-eye me-1"></i> Manage Trek &amp; Participants
+                </a>
+            </div>
+
         </div>
-        {% endfor %}
     </div>
+    {% endfor %}
+</div>
 
 {% else %}
-    <div class="text-center py-5">
-        <i class="bi bi-map display-1 text-muted"></i>
-        <h4 class="mt-3 text-muted">No Treks Assigned Yet</h4>
-        <p class="text-muted">
-            The admin has not assigned any trek to you yet.<br>
-            Please wait or contact the admin.
-        </p>
+
+<!-- Empty State -->
+<div class="text-center py-5">
+    <div style="width:80px;height:80px;background:var(--clr-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;">
+        <i class="bi bi-map" style="font-size:2rem;color:var(--clr-primary-light);"></i>
     </div>
+    <h4 class="fw-bold">No Treks Assigned Yet</h4>
+    <p class="text-muted">The admin hasn't assigned any treks to you yet.<br>Please check back soon!</p>
+</div>
+
 {% endif %}
 
 {% endblock %}

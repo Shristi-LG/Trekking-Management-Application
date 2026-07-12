@@ -1,135 +1,172 @@
 {% extends 'base.html' %}
-{% block title %}Edit Trek — Admin{% endblock %}
+{% block title %}Edit Trek — {{ trek.name }} — Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        background: var(--clr-surface);
+        border: 1px solid var(--clr-border);
+        border-radius: var(--radius-card);
+        padding: 1.75rem;
+        margin-bottom: 1.25rem;
+        box-shadow: var(--shadow-card);
+    }
+    .form-section-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--clr-primary-dark);
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        border-bottom: 1px solid var(--clr-border);
+        padding-bottom: 0.75rem;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .img-preview {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 0.75rem;
+        border: 1px solid var(--clr-border);
+    }
+</style>
+{% endblock %}
 
 {% block content %}
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
+<div class="page-header">
+    <div>
+        <h2><i class="bi bi-pencil-square me-2" style="color:var(--clr-primary);"></i>Edit Trek</h2>
+        <p class="page-subtitle">Editing: <strong>{{ trek.name }}</strong></p>
+    </div>
+    <a href="/admin/treks" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Back to Treks
+    </a>
+</div>
 
-        <div class="d-flex align-items-center mb-4">
-            <a href="/admin/treks" class="btn btn-outline-secondary me-3">
-                <i class="bi bi-arrow-left"></i> Back
-            </a>
-            <h2 class="fw-bold mb-0">
-                <i class="bi bi-pencil text-primary"></i> Edit Trek
-            </h2>
-        </div>
+<form method="POST" action="/admin/treks/{{ trek.id }}/edit" enctype="multipart/form-data">
+<div class="row g-4">
 
-        <div class="card p-4">
-            <form method="POST" action="/admin/treks/{{ trek.id }}/edit" enctype="multipart/form-data">
+    <!-- Left Column -->
+    <div class="col-lg-8">
 
-                <div class="row g-3">
-
-                    <!-- Current Image Preview -->
-                    <div class="col-md-12">
-                        <label class="form-label fw-semibold">
-                            <i class="bi bi-image text-success"></i> Trek Image
-                        </label>
-
-                        {% if trek.image_url %}
-                        <div class="mb-2">
-        <                   img src="{{ trek.image_url }}"
-                                alt="Current trek image"
-                                style="height: 150px; object-fit: cover; border-radius: 8px;">
-                            <p class="text-muted small mt-1">Current image. Upload a new one to replace it.</p>
-                        </div>
-                        {% endif %}
-
-                        <input type="file"
-                            name="image"
-                            class="form-control"
-                            accept="image/*">
-                         <small class="text-muted">Leave empty to keep the current image.</small>
-                    </div>
-
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Trek Name</label>
-                        <input type="text" name="name" class="form-control"
-                               value="{{ trek.name }}" required>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Location</label>
-                        <input type="text" name="location" class="form-control"
+        <!-- Basic Info -->
+        <div class="form-section">
+            <div class="form-section-title"><i class="bi bi-info-circle"></i> Basic Information</div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label for="name" class="form-label">Trek Name</label>
+                    <input type="text" class="form-control" id="name" name="name"
+                           value="{{ trek.name }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="location" class="form-label">Location</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                        <input type="text" class="form-control" id="location" name="location"
                                value="{{ trek.location }}" required>
                     </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="difficulty" class="form-label">Difficulty</label>
+                    <select class="form-select" id="difficulty" name="difficulty" required>
+                        <option value="Easy"     {% if trek.difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                        <option value="Moderate" {% if trek.difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+                        <option value="Hard"     {% if trek.difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="duration" class="form-label">Duration (Days)</label>
+                    <input type="number" class="form-control" id="duration" name="duration"
+                           value="{{ trek.duration }}" min="1" required>
+                </div>
+                <div class="col-12">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="4">{{ trek.description or '' }}</textarea>
+                </div>
+            </div>
+        </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">Difficulty</label>
-                        <select name="difficulty" class="form-select" required>
-                            <option value="Easy"     {% if trek.difficulty == 'Easy'     %}selected{% endif %}>Easy</option>
-                            <option value="Moderate" {% if trek.difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
-                            <option value="Hard"     {% if trek.difficulty == 'Hard'     %}selected{% endif %}>Hard</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">Duration (Days)</label>
-                        <input type="number" name="duration" class="form-control"
-                               value="{{ trek.duration }}" min="1" required>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">Total Slots</label>
-                        <input type="number" name="total_slots" class="form-control"
+        <!-- Schedule & Slots -->
+        <div class="form-section">
+            <div class="form-section-title"><i class="bi bi-calendar-range"></i> Schedule & Capacity</div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="start_date" class="form-label">Start Date</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date"
+                           value="{{ trek.start_date }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="end_date" class="form-label">End Date</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date"
+                           value="{{ trek.end_date }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="total_slots" class="form-label">Total Slots</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-people"></i></span>
+                        <input type="number" class="form-control" id="total_slots" name="total_slots"
                                value="{{ trek.total_slots }}" min="1" required>
                     </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Start Date</label>
-                        <input type="date" name="start_date" class="form-control"
-                               value="{{ trek.start_date }}" required>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">End Date</label>
-                        <input type="date" name="end_date" class="form-control"
-                               value="{{ trek.end_date }}" required>
-                    </div>
-
-                    <!-- Status -->
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Trek Status</label>
-                        <select name="status" class="form-select" required>
-                            <option value="Pending"   {% if trek.status == 'Pending'   %}selected{% endif %}>Pending</option>
-                            <option value="Open"      {% if trek.status == 'Open'      %}selected{% endif %}>Open</option>
-                            <option value="Closed"    {% if trek.status == 'Closed'    %}selected{% endif %}>Closed</option>
-                            <option value="Completed" {% if trek.status == 'Completed' %}selected{% endif %}>Completed</option>
-                        </select>
-                    </div>
-
-                    <!-- Assign Staff -->
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Assigned Staff</label>
-                        <select name="assigned_staff_id" class="form-select">
-                            <option value="">-- No staff --</option>
-                            {% for s in staff %}
-                                <option value="{{ s.id }}"
-                                    {% if trek.assigned_staff_id == s.id %}selected{% endif %}>
-                                    {{ s.name }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <div class="col-md-12">
-                        <label class="form-label fw-semibold">Description</label>
-                        <textarea name="description" class="form-control"
-                                  rows="4">{{ trek.description }}</textarea>
-                    </div>
-
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-primary btn-lg w-100">
-                            <i class="bi bi-check-circle"></i> Save Changes
-                        </button>
-                    </div>
-
                 </div>
-            </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-lg-4">
+
+        <!-- Status -->
+        <div class="form-section">
+            <div class="form-section-title"><i class="bi bi-toggle-on"></i> Trek Status</div>
+            <label for="status" class="form-label">Current Status</label>
+            <select class="form-select" id="status" name="status">
+                <option value="Pending"   {% if trek.status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Open"      {% if trek.status == 'Open' %}selected{% endif %}>Open</option>
+                <option value="Closed"    {% if trek.status == 'Closed' %}selected{% endif %}>Closed</option>
+                <option value="Completed" {% if trek.status == 'Completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+
+        <!-- Assign Staff -->
+        <div class="form-section">
+            <div class="form-section-title"><i class="bi bi-person-badge"></i> Assigned Staff</div>
+            <label for="assigned_staff_id" class="form-label">Trek Guide / Staff</label>
+            <select class="form-select" id="assigned_staff_id" name="assigned_staff_id">
+                <option value="">— Unassigned —</option>
+                {% for s in staff %}
+                    <option value="{{ s.id }}" {% if trek.assigned_staff_id == s.id %}selected{% endif %}>
+                        {{ s.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Cover Image -->
+        <div class="form-section">
+            <div class="form-section-title"><i class="bi bi-image"></i> Cover Image</div>
+            {% if trek.image_url %}
+                <img src="{{ trek.image_url }}" alt="Current image" class="img-preview">
+                <small class="text-muted d-block mb-2">Upload a new image to replace the current one.</small>
+            {% endif %}
+            <input type="file" class="form-control" id="image" name="image"
+                   accept=".png,.jpg,.jpeg,.gif,.webp">
+        </div>
+
+        <!-- Submit -->
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-check-circle me-2"></i> Save Changes
+            </button>
+            <a href="/admin/treks" class="btn btn-outline-secondary">Cancel</a>
         </div>
 
     </div>
 </div>
+</form>
 
 {% endblock %}

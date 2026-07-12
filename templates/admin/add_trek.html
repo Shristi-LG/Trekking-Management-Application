@@ -1,125 +1,151 @@
 {% extends 'base.html' %}
 {% block title %}Add New Trek — Admin{% endblock %}
 
+{% block extra_css %}
+<style>
+    .form-section {
+        background: var(--clr-surface);
+        border: 1px solid var(--clr-border);
+        border-radius: var(--radius-card);
+        padding: 1.75rem;
+        margin-bottom: 1.25rem;
+        box-shadow: var(--shadow-card);
+    }
+    .form-section-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--clr-primary-dark);
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        border-bottom: 1px solid var(--clr-border);
+        padding-bottom: 0.75rem;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
+<div class="page-header">
+    <div>
+        <h2><i class="bi bi-plus-circle me-2" style="color:var(--clr-primary);"></i>Add New Trek</h2>
+        <p class="page-subtitle">Fill in the details to create a new trekking event.</p>
+    </div>
+    <a href="/admin/treks" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Back to Treks
+    </a>
+</div>
 
-        <div class="d-flex align-items-center mb-4">
-            <a href="/admin/treks" class="btn btn-outline-secondary me-3">
-                <i class="bi bi-arrow-left"></i> Back
-            </a>
-            <h2 class="fw-bold mb-0">
-                <i class="bi bi-plus-circle text-success"></i> Add New Trek
-            </h2>
-        </div>
+<form method="POST" action="/admin/treks/add" enctype="multipart/form-data">
+<div class="row g-4">
 
-        <div class="card p-4">
-            <form method="POST" action="/admin/treks/add" enctype="multipart/form-data">
+    <!-- Left Column -->
+    <div class="col-lg-8">
 
-                <div class="row g-3">
-
-                    <!-- Trek Image Upload -->
-                    <div class="col-md-12">
-                        <label class="form-label fw-semibold">
-                            <i class="bi bi-image text-success"></i> Trek Image
-                        </label>
-                        <input type="file"
-                               name="image"
-                               class="form-control"
-                               accept="image/*">
-                        <small class="text-muted">
-                            Upload a beautiful image for this trek (JPG, PNG, WEBP). Optional.
-                        </small>
-                    </div>
-
-
-                    <!-- Trek Name -->
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Trek Name</label>
-                        <input type="text" name="name" class="form-control"
-                               placeholder="e.g. Himalayan Base Camp" required>
-                    </div>
-
-                    <!-- Location -->
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Location</label>
-                        <input type="text" name="location" class="form-control"
+        <!-- Basic Info -->
+        <div class="form-section">
+            <div class="form-section-title"><i class="bi bi-info-circle"></i> Basic Information</div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label for="name" class="form-label">Trek Name</label>
+                    <input type="text" class="form-control" id="name" name="name"
+                           placeholder="e.g. Valley of Flowers Trek" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="location" class="form-label">Location</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                        <input type="text" class="form-control" id="location" name="location"
                                placeholder="e.g. Uttarakhand, India" required>
                     </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="difficulty" class="form-label">Difficulty</label>
+                    <select class="form-select" id="difficulty" name="difficulty" required>
+                        <option value="">Select…</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Moderate">Moderate</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="duration" class="form-label">Duration (Days)</label>
+                    <input type="number" class="form-control" id="duration" name="duration"
+                           placeholder="e.g. 5" min="1" required>
+                </div>
+                <div class="col-12">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="4"
+                              placeholder="Describe the trek experience, highlights, and what to expect..."></textarea>
+                </div>
+            </div>
+        </div>
 
-                    <!-- Difficulty -->
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">Difficulty</label>
-                        <select name="difficulty" class="form-select" required>
-                            <option value="">Select difficulty...</option>
-                            <option value="Easy">Easy</option>
-                            <option value="Moderate">Moderate</option>
-                            <option value="Hard">Hard</option>
-                        </select>
-                    </div>
-
-                    <!-- Duration -->
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">Duration (Days)</label>
-                        <input type="number" name="duration" class="form-control"
-                               placeholder="e.g. 5" min="1" required>
-                    </div>
-
-                    <!-- Total Slots -->
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">Total Slots</label>
-                        <input type="number" name="total_slots" class="form-control"
+        <!-- Schedule & Slots -->
+        <div class="form-section">
+            <div class="form-section-title"><i class="bi bi-calendar-range"></i> Schedule & Capacity</div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="start_date" class="form-label">Start Date</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="end_date" class="form-label">End Date</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="total_slots" class="form-label">Total Slots</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-people"></i></span>
+                        <input type="number" class="form-control" id="total_slots" name="total_slots"
                                placeholder="e.g. 20" min="1" required>
                     </div>
-
-                    <!-- Start Date -->
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Start Date</label>
-                        <input type="date" name="start_date" class="form-control" required>
-                    </div>
-
-                    <!-- End Date -->
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">End Date</label>
-                        <input type="date" name="end_date" class="form-control" required>
-                    </div>
-
-                    <!-- Assign Staff -->
-                    <div class="col-md-12">
-                        <label class="form-label fw-semibold">Assign Staff (Optional)</label>
-                        <select name="assigned_staff_id" class="form-select">
-                            <option value="">-- No staff assigned yet --</option>
-                            {% for s in staff %}
-                                <option value="{{ s.id }}">{{ s.name }} ({{ s.email }})</option>
-                            {% endfor %}
-                        </select>
-                        <small class="text-muted">
-                            If you assign staff now, trek status will be set to <strong>Open</strong>.
-                            Otherwise it stays <strong>Pending</strong>.
-                        </small>
-                    </div>
-
-                    <!-- Description -->
-                    <div class="col-md-12">
-                        <label class="form-label fw-semibold">Description</label>
-                        <textarea name="description" class="form-control" rows="4"
-                                  placeholder="Describe the trek route, highlights, requirements..."></textarea>
-                    </div>
-
-                    <!-- Submit -->
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-primary btn-lg w-100">
-                            <i class="bi bi-check-circle"></i> Create Trek
-                        </button>
-                    </div>
-
                 </div>
-            </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-lg-4">
+
+        <!-- Cover Image -->
+        <div class="form-section">
+            <div class="form-section-title"><i class="bi bi-image"></i> Cover Image</div>
+            <label for="image" class="form-label">Trek Image</label>
+            <input type="file" class="form-control" id="image" name="image"
+                   accept=".png,.jpg,.jpeg,.gif,.webp">
+            <small class="text-muted mt-1 d-block">Accepted: PNG, JPG, JPEG, GIF, WEBP</small>
+        </div>
+
+        <!-- Assign Staff -->
+        <div class="form-section">
+            <div class="form-section-title"><i class="bi bi-person-badge"></i> Assign Staff</div>
+            <label for="assigned_staff_id" class="form-label">Trek Guide / Staff</label>
+            <select class="form-select" id="assigned_staff_id" name="assigned_staff_id">
+                <option value="">— Assign Later —</option>
+                {% for s in staff %}
+                    <option value="{{ s.id }}">{{ s.name }}</option>
+                {% endfor %}
+            </select>
+            <small class="text-muted mt-1 d-block">
+                Trek becomes <strong>Open</strong> when staff is assigned, otherwise stays <strong>Pending</strong>.
+            </small>
+        </div>
+
+        <!-- Submit -->
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-check-circle me-2"></i> Create Trek
+            </button>
+            <a href="/admin/treks" class="btn btn-outline-secondary">Cancel</a>
         </div>
 
     </div>
 </div>
+</form>
 
 {% endblock %}

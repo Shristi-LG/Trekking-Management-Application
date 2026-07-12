@@ -265,10 +265,18 @@ def activate_user(user_id):
     return redirect(url_for('admin_bp.users'))
 
 
-# bookings 
+# bookings
 @admin_bp.route('/bookings')
 @login_required
 @admin_required
 def bookings():
-    all_bookings = Booking.query.order_by(Booking.booking_date.desc()).all()
-    return render_template('admin/bookings.html', bookings=all_bookings)
+    search = request.args.get('search', '').strip()
+    query = Booking.query.join(User, Booking.user_id == User.id)\
+                         .join(Trek, Booking.trek_id == Trek.id)
+    if search:
+        query = query.filter(
+            User.name.ilike(f'%{search}%') |
+            Trek.name.ilike(f'%{search}%')
+        )
+    all_bookings = query.order_by(Booking.booking_date.desc()).all()
+    return render_template('admin/bookings.html', bookings=all_bookings, search=search)

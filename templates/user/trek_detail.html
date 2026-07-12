@@ -3,15 +3,14 @@
 
 {% block extra_css %}
 <style>
-    /* ── Hero Section ── */
     .trek-hero {
         position: relative;
         width: 100%;
-        height: 420px;
+        height: 400px;
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;
-        border-radius: 16px;
+        border-radius: var(--radius-card);
         overflow: hidden;
         margin-bottom: 2rem;
     }
@@ -19,11 +18,7 @@
     .trek-hero-overlay {
         position: absolute;
         inset: 0;
-        background: linear-gradient(
-            to bottom,
-            rgba(0,0,0,0.15) 0%,
-            rgba(0,0,0,0.75) 100%
-        );
+        background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.72) 100%);
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
@@ -31,51 +26,38 @@
     }
 
     .trek-hero-no-image {
-        background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 50%, #388e3c 100%);
+        background: linear-gradient(135deg, var(--clr-primary-dark) 0%, var(--clr-primary) 60%, var(--clr-primary-light) 100%);
     }
 
-    /* ── Info Cards ── */
     .info-card {
-        border-radius: 12px;
-        border: 1px solid #e9ecef;
-        padding: 1.2rem;
+        border-radius: 10px;
+        border: 1px solid var(--clr-border);
+        padding: 1.1rem;
         text-align: center;
-        transition: transform 0.2s, box-shadow 0.2s;
+        background: var(--clr-surface);
+        transition: var(--transition);
+        box-shadow: var(--shadow-card);
     }
+
     .info-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        box-shadow: var(--shadow-hover);
     }
 
-    /* ── Booking Card ── */
     .booking-card {
-        border-radius: 16px;
-        box-shadow: 0 4px 24px rgba(0,0,0,0.10);
-        border: none;
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        border: 1px solid var(--clr-border);
         position: sticky;
         top: 80px;
+        background: var(--clr-surface);
     }
 
-    /* ── Section Header ── */
-    .section-title {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: #1b5e20;
-        border-left: 4px solid #2e7d32;
-        padding-left: 10px;
-        margin-bottom: 1rem;
-    }
+    .slot-progress { height: 10px; border-radius: 8px; }
 
-    /* ── Progress Bar ── */
-    .slot-progress {
-        height: 10px;
-        border-radius: 8px;
-    }
-
-    /* ── Difficulty Pill ── */
-    .diff-easy     { background: #d4edda; color: #155724; }
-    .diff-moderate { background: #fff3cd; color: #856404; }
-    .diff-hard     { background: #f8d7da; color: #721c24; }
+    .diff-easy     { background: #D1FAE5; color: #065F46; }
+    .diff-moderate { background: #FEF3C7; color: #92400E; }
+    .diff-hard     { background: #FEE2E2; color: #991B1B; }
 </style>
 {% endblock %}
 
@@ -101,15 +83,15 @@
             {% if trek.status == 'Open' %}
                 <span class="badge px-3 py-2"
                       style="background:#2e7d32; font-size:0.85rem;">
-                    🟢 OPEN — {{ trek.available_slots }} slots available
+                    <i class="bi bi-circle-fill me-1"></i> OPEN — {{ trek.available_slots }} slots available
                 </span>
             {% elif trek.status == 'Closed' %}
                 <span class="badge bg-danger px-3 py-2" style="font-size:0.85rem;">
-                    🔴 FULLY BOOKED
+                    <i class="bi bi-x-circle-fill me-1"></i> FULLY BOOKED
                 </span>
             {% elif trek.status == 'Completed' %}
                 <span class="badge bg-info px-3 py-2" style="font-size:0.85rem;">
-                    ✅ COMPLETED
+                    <i class="bi bi-check-circle-fill me-1"></i> COMPLETED
                 </span>
             {% else %}
                 <span class="badge bg-secondary px-3 py-2" style="font-size:0.85rem;">
@@ -247,7 +229,7 @@
                 <i class="bi bi-people"></i> Slot Availability
             </div>
 
-            {% set fill_pct = ((trek.total_slots - trek.available_slots) / trek.total_slots * 100) | int %}
+            {% set fill_pct = ((trek.total_slots - trek.available_slots) / trek.total_slots * 100) | int if trek.total_slots > 0 else 0 %}
 
             <div class="d-flex justify-content-between mb-1">
                 <span class="text-muted">
@@ -264,7 +246,11 @@
                     {% if fill_pct < 50 %}bg-success
                     {% elif fill_pct < 80 %}bg-warning
                     {% else %}bg-danger{% endif %}"
-                    style="width: {{ fill_pct }}%;">
+                    data-fill-pct="{{ fill_pct }}"
+                    role="progressbar"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="{{ fill_pct }}">
                 </div>
             </div>
 
@@ -292,14 +278,12 @@
         <div class="card booking-card p-4">
 
             <!-- Difficulty Badge -->
+            {% set diff_class = 'diff-easy' if trek.difficulty == 'Easy' else ('diff-moderate' if trek.difficulty == 'Moderate' else 'diff-hard') %}
+            {% set diff_icon = 'bi-tree-fill' if trek.difficulty == 'Easy' else ('bi-activity' if trek.difficulty == 'Moderate' else 'bi-fire') %}
+            {% set diff_text = 'Easy Trek' if trek.difficulty == 'Easy' else ('Moderate Trek' if trek.difficulty == 'Moderate' else 'Hard Trek') %}
             <div class="text-center mb-3">
-                <span class="badge px-4 py-2 rounded-pill fs-6
-                    {% if trek.difficulty == 'Easy' %}diff-easy
-                    {% elif trek.difficulty == 'Moderate' %}diff-moderate
-                    {% else %}diff-hard{% endif %}">
-                    {% if trek.difficulty == 'Easy' %}🌿 Easy Trek
-                    {% elif trek.difficulty == 'Moderate' %}⚡ Moderate Trek
-                    {% else %}🔥 Hard Trek{% endif %}
+                <span class="badge px-4 py-2 rounded-pill fs-6 {{ diff_class }}">
+                    <i class="bi {{ diff_icon }} me-1"></i> {{ diff_text }}
                 </span>
             </div>
 
@@ -356,6 +340,7 @@
                     <form method="POST"
                           action="/user/treks/{{ trek.id }}/book"
                           onsubmit="return confirm('Confirm your booking for {{ trek.name }}?')">
+
                         <button type="submit"
                                 class="btn btn-primary btn-lg w-100 py-3"
                                 style="border-radius: 10px; font-size: 1.1rem;">
@@ -368,7 +353,7 @@
                     </p>
                 {% endif %}
 
-            {% elif trek.available_slots == 0 %}
+            {% elif trek.status == 'Closed' or trek.available_slots == 0 %}
                 <button class="btn btn-outline-danger btn-lg w-100 py-3"
                         style="border-radius: 10px;" disabled>
                     <i class="bi bi-x-circle"></i> Fully Booked
@@ -388,5 +373,18 @@
     </div>
 
 </div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.progress-bar[data-fill-pct]').forEach(function (bar) {
+        const pct = bar.getAttribute('data-fill-pct');
+        if (pct !== null) {
+            bar.style.width = pct + '%';
+        }
+    });
+});
+</script>
+{% endblock %}
 
 {% endblock %}

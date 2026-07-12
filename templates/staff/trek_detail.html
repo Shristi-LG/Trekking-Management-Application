@@ -1,107 +1,151 @@
 {% extends 'base.html' %}
-{% block title %}Trek Detail{% endblock %}
+{% block title %}{{ trek.name }} — Staff View{% endblock %}
+
+{% block extra_css %}
+<style>
+    .trek-hero-staff {
+        background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary));
+        border-radius: var(--radius-card);
+        padding: 2rem;
+        color: white;
+        margin-bottom: 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .trek-hero-staff::before {
+        content: '';
+        position: absolute;
+        right: -40px; top: -40px;
+        width: 200px; height: 200px;
+        background: rgba(255,255,255,0.06);
+        border-radius: 50%;
+    }
+
+    .trek-hero-staff h2 { color: white; font-size: 1.8rem; }
+
+    .control-card {
+        border: 1px solid var(--clr-border);
+        border-radius: var(--radius-card);
+        padding: 1.5rem;
+        background: var(--clr-surface);
+        box-shadow: var(--shadow-card);
+        margin-bottom: 1.25rem;
+    }
+
+    .slot-bar { height: 10px; border-radius: 50px; background: #E2E8F0; overflow: hidden; }
+    .slot-bar-fill { height: 100%; border-radius: 50px; }
+</style>
+{% endblock %}
 
 {% block content %}
 
-<div class="d-flex align-items-center mb-4">
-    <a href="/staff/dashboard" class="btn btn-outline-secondary me-3">
-        <i class="bi bi-arrow-left"></i> Back
-    </a>
-    <div>
-        <h2 class="fw-bold mb-0">
-            <i class="bi bi-map text-success"></i> {{ trek.name }}
-        </h2>
-        <p class="text-muted mb-0">
-            <i class="bi bi-geo-alt"></i> {{ trek.location }} &nbsp;|&nbsp;
-            <i class="bi bi-calendar"></i> {{ trek.start_date }} → {{ trek.end_date }}
-        </p>
+<a href="/staff/dashboard" class="btn btn-outline-secondary btn-sm mb-3">
+    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+</a>
+
+<!-- Trek Hero -->
+<div class="trek-hero-staff">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+            <div class="mb-2">
+                {% if trek.status == 'Open' %}
+                    <span class="badge" style="background:rgba(255,255,255,0.2); font-size:0.8rem;"><i class="bi bi-circle-fill me-1"></i> Open</span>
+                {% elif trek.status == 'Closed' %}
+                    <span class="badge" style="background:rgba(255,100,100,0.3); font-size:0.8rem;"><i class="bi bi-x-circle-fill me-1"></i> Closed</span>
+                {% elif trek.status == 'Completed' %}
+                    <span class="badge" style="background:rgba(100,200,255,0.3); font-size:0.8rem;"><i class="bi bi-check-circle-fill me-1"></i> Completed</span>
+                {% else %}
+                    <span class="badge" style="background:rgba(255,255,255,0.15); font-size:0.8rem;">{{ trek.status }}</span>
+                {% endif %}
+            </div>
+            <h2 class="mb-1">{{ trek.name }}</h2>
+            <div class="d-flex flex-wrap gap-3" style="opacity:0.85; font-size:0.9rem;">
+                <span><i class="bi bi-geo-alt me-1"></i>{{ trek.location }}</span>
+                <span><i class="bi bi-clock me-1"></i>{{ trek.duration }} Days</span>
+                <span><i class="bi bi-calendar me-1"></i>{{ trek.start_date }} → {{ trek.end_date }}</span>
+            </div>
+        </div>
+        <div class="text-center" style="background:rgba(255,255,255,0.12); border-radius:10px; padding:0.75rem 1.25rem;">
+            <div style="font-size:1.8rem; font-weight:800;">{{ trek.available_slots }}</div>
+            <small style="opacity:0.8;">of {{ trek.total_slots }} slots left</small>
+        </div>
     </div>
 </div>
 
 <div class="row g-4">
 
-    <!-- Trek Controls -->
-    <div class="col-md-4">
+    <!-- Left: Controls -->
+    <div class="col-lg-4">
 
         <!-- Update Status -->
-        <div class="card mb-3">
-            <div class="card-body">
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-toggle-on text-success"></i> Update Status
-                </h5>
-                <p class="mb-2">
-                    Current Status:
-                    {% if trek.status == 'Open' %}
-                        <span class="badge bg-success">Open</span>
-                    {% elif trek.status == 'Closed' %}
-                        <span class="badge bg-danger">Closed</span>
-                    {% elif trek.status == 'Completed' %}
-                        <span class="badge bg-info">Completed</span>
-                    {% else %}
-                        <span class="badge bg-secondary">{{ trek.status }}</span>
-                    {% endif %}
-                </p>
-                <form method="POST"
-                      action="/staff/trek/{{ trek.id }}/update-status">
-                    <select name="status" class="form-select mb-2">
-                        <option value="Open"      {% if trek.status == 'Open'      %}selected{% endif %}>Open</option>
-                        <option value="Closed"    {% if trek.status == 'Closed'    %}selected{% endif %}>Closed</option>
-                        <option value="Completed" {% if trek.status == 'Completed' %}selected{% endif %}>Completed</option>
-                    </select>
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-check-circle"></i> Update Status
-                    </button>
-                </form>
-            </div>
+        <div class="control-card">
+            <div class="section-title"><i class="bi bi-toggle-on me-1"></i> Update Status</div>
+            <form method="POST" action="/staff/trek/{{ trek.id }}/update-status">
+                <select name="status" class="form-select mb-3">
+                    <option value="Open"      {% if trek.status == 'Open' %}selected{% endif %}>Open</option>
+                    <option value="Closed"    {% if trek.status == 'Closed' %}selected{% endif %}>Closed</option>
+                    <option value="Completed" {% if trek.status == 'Completed' %}selected{% endif %}>Completed</option>
+                </select>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-check-circle me-1"></i> Update Status
+                </button>
+            </form>
         </div>
 
         <!-- Update Slots -->
-        <div class="card">
-            <div class="card-body">
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-people text-primary"></i> Update Available Slots
-                </h5>
-                <p class="mb-2">
-                    Current:
-                    <strong class="text-success">{{ trek.available_slots }}</strong>
-                    / {{ trek.total_slots }} total
-                </p>
-                <form method="POST"
-                      action="/staff/trek/{{ trek.id }}/update-slots">
-                    <input type="number"
-                           name="available_slots"
-                           class="form-control mb-2"
-                           value="{{ trek.available_slots }}"
-                           min="0"
-                           max="{{ trek.total_slots }}"
-                           required>
-                    <button type="submit" class="btn btn-success w-100">
-                        <i class="bi bi-save"></i> Save Slots
-                    </button>
-                </form>
+        <div class="control-card">
+            <div class="section-title"><i class="bi bi-people me-1"></i> Update Available Slots</div>
+
+            {% set booked = trek.total_slots - trek.available_slots %}
+            {% set fill_pct = (booked / trek.total_slots * 100) | int if trek.total_slots > 0 else 0 %}
+
+            <div class="d-flex justify-content-between mb-1">
+                <small class="text-muted">{{ booked }} booked</small>
+                <small class="text-muted">{{ trek.available_slots }} left</small>
             </div>
+            <div class="slot-bar mb-3">
+                <div class="slot-bar-fill"
+                     style="width:{{ fill_pct }}%; background:{% if fill_pct < 50 %}var(--clr-primary-light){% elif fill_pct < 80 %}#F59E0B{% else %}#EF4444{% endif %};">
+                </div>
+            </div>
+
+            <form method="POST" action="/staff/trek/{{ trek.id }}/update-slots">
+                <div class="mb-3">
+                    <label class="form-label">New Available Slots</label>
+                    <input type="number" name="available_slots" class="form-control"
+                           value="{{ trek.available_slots }}" min="0" max="{{ trek.total_slots }}" required>
+                    <small class="text-muted">Max: {{ trek.total_slots }} total slots</small>
+                </div>
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-arrow-repeat me-1"></i> Update Slots
+                </button>
+            </form>
         </div>
 
     </div>
 
-    <!--Participants List -->
-    <div class="col-md-8">
+    <!-- Right: Participants -->
+    <div class="col-lg-8">
         <div class="card">
-            <div class="card-body">
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-people-fill text-primary"></i>
-                    Registered Participants
-                    <span class="badge bg-primary ms-2">{{ bookings|length }}</span>
-                </h5>
+            <div class="card-body p-0">
+                <div class="p-3 border-bottom">
+                    <span class="section-title mb-0">
+                        <i class="bi bi-person-lines-fill me-1"></i>
+                        Registered Participants
+                        <span class="badge ms-2" style="background:var(--clr-primary); color:white; font-size:0.8rem;">
+                            {{ bookings|length }}
+                        </span>
+                    </span>
+                </div>
 
                 {% if bookings %}
-                <table class="table table-hover">
-                    <thead class="table-light">
+                <table class="tm-table">
+                    <thead>
                         <tr>
                             <th>#</th>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Phone</th>
+                            <th>Trekker</th>
+                            <th>Contact</th>
                             <th>Booked On</th>
                             <th>Status</th>
                         </tr>
@@ -109,18 +153,29 @@
                     <tbody>
                         {% for b in bookings %}
                         <tr>
-                            <td>{{ loop.index }}</td>
-                            <td class="fw-semibold">{{ b.user.name }}</td>
-                            <td>{{ b.user.email }}</td>
-                            <td>{{ b.user.phone or '—' }}</td>
-                            <td>{{ b.booking_date.strftime('%d %b %Y') }}</td>
+                            <td class="text-muted" style="font-size:0.8rem;">{{ loop.index }}</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar" style="width:30px;height:30px;font-size:0.7rem; background:linear-gradient(135deg,#2B6CB0,#4299E1);">
+                                        {{ b.user.name[0] | upper }}
+                                    </div>
+                                    <span class="fw-medium" style="font-size:0.88rem;">{{ b.user.name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <small class="text-muted d-block">{{ b.user.email }}</small>
+                                <small class="text-muted">{{ b.user.phone or '—' }}</small>
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ b.booking_date.strftime('%d %b %Y') }}</small>
+                            </td>
                             <td>
                                 {% if b.status == 'Booked' %}
-                                    <span class="badge bg-success">Booked</span>
+                                    <span class="badge badge-booked">Booked</span>
                                 {% elif b.status == 'Cancelled' %}
-                                    <span class="badge bg-danger">Cancelled</span>
+                                    <span class="badge badge-cancelled">Cancelled</span>
                                 {% else %}
-                                    <span class="badge bg-info">Completed</span>
+                                    <span class="badge badge-completed">Completed</span>
                                 {% endif %}
                             </td>
                         </tr>
@@ -128,12 +183,11 @@
                     </tbody>
                 </table>
                 {% else %}
-                    <div class="text-center py-4 text-muted">
-                        <i class="bi bi-person-x display-5"></i>
-                        <p class="mt-2">No participants have booked this trek yet.</p>
-                    </div>
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-person-x fs-2 d-block mb-2 opacity-25"></i>
+                    No participants registered yet.
+                </div>
                 {% endif %}
-
             </div>
         </div>
     </div>

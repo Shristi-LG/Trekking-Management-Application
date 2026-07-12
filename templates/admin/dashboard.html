@@ -3,177 +3,170 @@
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<!-- Page Header -->
+<div class="page-header">
     <div>
-        <h2 class="fw-bold mb-0">
-            <i class="bi bi-speedometer2 text-success"></i> Admin Dashboard
-        </h2>
-        <p class="text-muted">Welcome back, {{ current_user.name }}!</p>
+        <h2><i class="bi bi-speedometer2 me-2" style="color:var(--clr-primary);"></i>Admin Dashboard</h2>
+        <p class="page-subtitle">Welcome back, <strong>{{ current_user.name }}</strong>! Here's your system overview.</p>
     </div>
     <a href="/admin/treks/add" class="btn btn-primary">
-        <i class="bi bi-plus-circle"></i> Add New Trek
+        <i class="bi bi-plus-circle me-1"></i> Add New Trek
     </a>
 </div>
 
-<!--STATS CARDS-->
-<div class="row g-4 mb-5">
-
-    <div class="col-md-3">
-        <div class="card text-center p-3">
-            <i class="bi bi-map display-5 text-success"></i>
-            <h2 class="fw-bold mt-2">{{ total_treks }}</h2>
-            <p class="text-muted mb-0">Total Treks</p>
+<!-- STAT CARDS -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="bi bi-map"></i></div>
+            <div class="stat-value">{{ total_treks }}</div>
+            <div class="stat-label">Total Treks</div>
         </div>
     </div>
-
-    <div class="col-md-3">
-        <div class="card text-center p-3">
-            <i class="bi bi-people display-5 text-primary"></i>
-            <h2 class="fw-bold mt-2">{{ total_users }}</h2>
-            <p class="text-muted mb-0">Registered Trekkers</p>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="bi bi-people"></i></div>
+            <div class="stat-value">{{ total_users }}</div>
+            <div class="stat-label">Registered Trekkers</div>
         </div>
     </div>
-
-    <div class="col-md-3">
-        <div class="card text-center p-3">
-            <i class="bi bi-person-badge display-5 text-warning"></i>
-            <h2 class="fw-bold mt-2">{{ total_staff }}</h2>
-            <p class="text-muted mb-0">Trek Staff</p>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-amber">
+            <div class="stat-icon"><i class="bi bi-person-badge"></i></div>
+            <div class="stat-value">{{ total_staff }}</div>
+            <div class="stat-label">Trek Staff</div>
             {% if pending_staff > 0 %}
-                <span class="badge bg-danger mt-1">{{ pending_staff }} pending approval</span>
+            <div class="stat-badge">
+                <span class="badge" style="background:rgba(255,255,255,0.25); font-size:0.75rem;">
+                    {{ pending_staff }} pending approval
+                </span>
+            </div>
             {% endif %}
         </div>
     </div>
-
-    <div class="col-md-3">
-        <div class="card text-center p-3">
-            <i class="bi bi-bookmark-check display-5 text-info"></i>
-            <h2 class="fw-bold mt-2">{{ total_bookings }}</h2>
-            <p class="text-muted mb-0">Total Bookings</p>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-teal">
+            <div class="stat-icon"><i class="bi bi-bookmark-check"></i></div>
+            <div class="stat-value">{{ total_bookings }}</div>
+            <div class="stat-label">Total Bookings</div>
         </div>
     </div>
-
 </div>
 
-<!--RECENT SECTION-->
+
+<!-- RECENT DATA -->
 <div class="row g-4">
 
     <!-- Recent Treks -->
-    <div class="col-md-6">
-        <div class="card p-3">
-            <h5 class="fw-bold mb-3">
-                <i class="bi bi-map text-success"></i> Recent Treks
-            </h5>
-            {% if recent_treks %}
-            <table class="table table-hover">
-                <thead class="table-light">
-                    <tr>
-                        <th>Trek Name</th>
-                        <th>Difficulty</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for trek in recent_treks %}
-                    <tr>
-                        <td>{{ trek.name }}</td>
-                        <td>
-                            {% if trek.difficulty == 'Easy' %}
-                                <span class="badge bg-success">Easy</span>
-                            {% elif trek.difficulty == 'Moderate' %}
-                                <span class="badge bg-warning text-dark">Moderate</span>
-                            {% else %}
-                                <span class="badge bg-danger">Hard</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if trek.status == 'Open' %}
-                                <span class="badge bg-success">Open</span>
-                            {% elif trek.status == 'Pending' %}
-                                <span class="badge bg-secondary">Pending</span>
-                            {% elif trek.status == 'Completed' %}
-                                <span class="badge bg-info">Completed</span>
-                            {% else %}
-                                <span class="badge bg-danger">{{ trek.status }}</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-                <p class="text-muted">No treks yet. <a href="/admin/treks/add">Add one!</a></p>
-            {% endif %}
-            <a href="/admin/treks" class="btn btn-outline-success btn-sm">View All Treks →</a>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body p-0">
+                <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+                    <span class="section-title mb-0"><i class="bi bi-map me-1"></i> Recent Treks</span>
+                    <a href="/admin/treks" class="btn btn-outline-primary btn-sm">View All →</a>
+                </div>
+                {% if recent_treks %}
+                <table class="tm-table">
+                    <thead>
+                        <tr>
+                            <th>Trek</th>
+                            <th>Difficulty</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trek in recent_treks %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold" style="font-size:0.9rem;">{{ trek.name }}</div>
+                                <small class="text-muted"><i class="bi bi-geo-alt"></i> {{ trek.location }}</small>
+                            </td>
+                            <td>
+                                {% if trek.difficulty == 'Easy' %}
+                                    <span class="badge badge-easy">Easy</span>
+                                {% elif trek.difficulty == 'Moderate' %}
+                                    <span class="badge badge-moderate">Moderate</span>
+                                {% else %}
+                                    <span class="badge badge-hard">Hard</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if trek.status == 'Open' %}
+                                    <span class="badge badge-open">Open</span>
+                                {% elif trek.status == 'Pending' %}
+                                    <span class="badge badge-pending">Pending</span>
+                                {% elif trek.status == 'Completed' %}
+                                    <span class="badge badge-completed">Completed</span>
+                                {% else %}
+                                    <span class="badge badge-closed">{{ trek.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="p-4 text-center text-muted">
+                    <i class="bi bi-map fs-2 d-block mb-2 opacity-25"></i>
+                    No treks yet. <a href="/admin/treks/add" style="color:var(--clr-primary);">Add one!</a>
+                </div>
+                {% endif %}
+            </div>
         </div>
     </div>
 
     <!-- Recent Bookings -->
-    <div class="col-md-6">
-        <div class="card p-3">
-            <h5 class="fw-bold mb-3">
-                <i class="bi bi-bookmark text-primary"></i> Recent Bookings
-            </h5>
-            {% if recent_bookings %}
-            <table class="table table-hover">
-                <thead class="table-light">
-                    <tr>
-                        <th>User</th>
-                        <th>Trek</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for booking in recent_bookings %}
-                    <tr>
-                        <td>{{ booking.user.name }}</td>
-                        <td>{{ booking.trek.name }}</td>
-                        <td>
-                            {% if booking.status == 'Booked' %}
-                                <span class="badge bg-success">Booked</span>
-                            {% elif booking.status == 'Cancelled' %}
-                                <span class="badge bg-danger">Cancelled</span>
-                            {% else %}
-                                <span class="badge bg-info">Completed</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-                <p class="text-muted">No bookings yet.</p>
-            {% endif %}
-            <a href="/admin/bookings" class="btn btn-outline-primary btn-sm">View All Bookings →</a>
-        </div>
-    </div>
-
-</div>
-
-<!-- QUICK LINKS -->
-<div class="row g-3 mt-3">
-    <div class="col-12">
-        <div class="card p-3">
-            <h5 class="fw-bold mb-3"><i class="bi bi-lightning text-warning"></i> Quick Actions</h5>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="/admin/treks/add" class="btn btn-success">
-                    <i class="bi bi-plus"></i> Add Trek
-                </a>
-                <a href="/admin/staff" class="btn btn-warning text-dark">
-                    <i class="bi bi-person-check"></i> Manage Staff
-                    {% if pending_staff > 0 %}
-                        <span class="badge bg-danger ms-1">{{ pending_staff }}</span>
-                    {% endif %}
-                </a>
-                <a href="/admin/users" class="btn btn-primary">
-                    <i class="bi bi-people"></i> Manage Users
-                </a>
-                <a href="/admin/bookings" class="btn btn-info text-white">
-                    <i class="bi bi-bookmark"></i> View Bookings
-                </a>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body p-0">
+                <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+                    <span class="section-title mb-0"><i class="bi bi-bookmark me-1"></i> Recent Bookings</span>
+                    <a href="/admin/bookings" class="btn btn-outline-primary btn-sm">View All →</a>
+                </div>
+                {% if recent_bookings %}
+                <table class="tm-table">
+                    <thead>
+                        <tr>
+                            <th>Trekker</th>
+                            <th>Trek</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar" style="width:30px;height:30px;font-size:0.7rem;">
+                                        {{ booking.user.name[0] | upper }}
+                                    </div>
+                                    <span class="fw-medium" style="font-size:0.88rem;">{{ booking.user.name }}</span>
+                                </div>
+                            </td>
+                            <td style="font-size:0.88rem;">{{ booking.trek.name }}</td>
+                            <td>
+                                {% if booking.status == 'Booked' %}
+                                    <span class="badge badge-booked">Booked</span>
+                                {% elif booking.status == 'Cancelled' %}
+                                    <span class="badge badge-cancelled">Cancelled</span>
+                                {% else %}
+                                    <span class="badge badge-completed">Completed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="p-4 text-center text-muted">
+                    <i class="bi bi-bookmark fs-2 d-block mb-2 opacity-25"></i>
+                    No bookings yet.
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
+
 </div>
 
 {% endblock %}

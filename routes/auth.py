@@ -5,11 +5,11 @@ from models import db, User
 
 auth_bp = Blueprint('auth',__name__)
 
-#homepage 
+
 @auth_bp.route('/')
 def index():
     if current_user.is_authenticated:
-        return redirect(url_for('auth.dashborad_redirect'))
+        return redirect(url_for('auth.dashboard_redirect'))
     return redirect(url_for('auth.login'))
 
 #loginpage
