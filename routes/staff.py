@@ -8,7 +8,7 @@ import time
 
 staff_bp = Blueprint('staff_bp', __name__)
 
-# Check if uploaded file is an allowed image type
+
 def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
@@ -42,7 +42,6 @@ def staff_required(f):
 @login_required
 @staff_required
 def dashboard():
-    #get all treks assigned to this staff member
     my_treks = Trek.query.filter_by(assigned_staff_id=current_user.id).all()
 
     #for each trek count how many users booked it
@@ -67,12 +66,10 @@ def dashboard():
 def trek_detail(trek_id):
     trek = Trek.query.get_or_404(trek_id)
 
-    #only the assigned staff can view this trek
     if trek.assigned_staff_id != current_user.id:
         flash('You are not assigned to this trek.', 'danger')
         return redirect(url_for('staff_bp.dashboard'))
 
-    #get all bookings for this trek
     bookings = Booking.query.filter_by(trek_id=trek.id).all()
 
     return render_template('staff/trek_detail.html',
@@ -86,19 +83,16 @@ def trek_detail(trek_id):
 def update_slots(trek_id):
     trek = Trek.query.get_or_404(trek_id)
 
-    # Only assigned staff can update
     if trek.assigned_staff_id != current_user.id:
         flash('Access denied.', 'danger')
         return redirect(url_for('staff_bp.dashboard'))
 
     new_slots = request.form.get('available_slots')
 
-    #slots cannot be negative
     if int(new_slots) < 0:
         flash('Available slots cannot be negative.', 'danger')
         return redirect(url_for('staff_bp.trek_detail', trek_id=trek_id))
 
-    #slots cannot exceed total slots
     if int(new_slots) > trek.total_slots:
         flash(f'Available slots cannot exceed total slots ({trek.total_slots}).', 'danger')
         return redirect(url_for('staff_bp.trek_detail', trek_id=trek_id))
@@ -130,7 +124,7 @@ def update_status(trek_id):
 
     trek.status = new_status
 
-    # If trek is completed -- mark all active bookings as Completed
+    # If trek is completed - mark all active bookings as Completed
     if new_status == 'Completed':
         active_bookings = Booking.query.filter_by(
             trek_id=trek.id, status='Booked'
@@ -161,12 +155,7 @@ def profile():
         if experience_years and experience_years.isdigit():
             current_user.experience_years = int(experience_years)
             
-        average_rating = request.form.get('average_rating')
-        if average_rating:
-            try:
-                current_user.average_rating = float(average_rating)
-            except ValueError:
-                pass
+        
         
         image_file = request.files.get('image')
         new_image = save_image(image_file)

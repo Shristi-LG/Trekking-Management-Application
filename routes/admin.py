@@ -9,7 +9,6 @@ import os, time
 
 admin_bp = Blueprint('admin_bp', __name__)
 
-#Check if uploaded file is an allowed image type
 def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
@@ -257,7 +256,7 @@ def blacklist_user(user_id):
     return redirect(url_for('admin_bp.users'))
 
 
-# Re-activate user
+# re-activate user
 @admin_bp.route('/users/<int:user_id>/activate', methods=['POST'])
 @login_required
 @admin_required

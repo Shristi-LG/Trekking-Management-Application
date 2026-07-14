@@ -180,25 +180,20 @@
     <div class="stats-container">
         <div class="row g-0">
             <!-- Experience -->
-            <div class="col-4 stat-box">
+            <div class="col-6 stat-box">
                 <div class="stat-number exp">{{ staff.experience_years or 0 }}+</div>
                 <div class="stat-label">Years Experience</div>
                 <div style="width: 30px; height: 2px; background: #ffe0b2; margin: 10px auto 0;"></div>
             </div>
             
             <!-- Treks -->
-            <div class="col-4 stat-box border-start border-end">
+            <div class="col-6 stat-box border-start border-end">
                 <div class="stat-number treks">{{ successful_treks }}+</div>
                 <div class="stat-label">Successful Treks</div>
                 <div style="width: 30px; height: 2px; background: #c8e6c9; margin: 10px auto 0;"></div>
             </div>
             
-            <!-- Rating -->
-            <div class="col-4 stat-box">
-                <div class="stat-number rating">{{ staff.average_rating if staff.average_rating else '4.9' }}<i class="bi bi-star-fill fs-4 ms-1"></i></div>
-                <div class="stat-label">Average Rating</div>
-                <div style="width: 30px; height: 2px; background: #bbdefb; margin: 10px auto 0;"></div>
-            </div>
+            
         </div>
     </div>
 </div>

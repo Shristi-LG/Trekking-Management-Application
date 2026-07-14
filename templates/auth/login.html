@@ -3,160 +3,171 @@
 
 {% block extra_css %}
 <style>
-    body { background: #0f2418; }
-    .main-wrap { padding: 0; }
+    body { background: #0b1a11; }
+    .main-wrap { padding: 0; max-width: 100%; }
+    .tm-navbar { position: absolute; width: 100%; z-index: 10; background: transparent !important; box-shadow: none !important; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .tm-navbar .navbar-brand { color: white !important; }
+    .tm-navbar .nav-link { color: rgba(255,255,255,0.8) !important; }
+    .tm-navbar .nav-link:hover { color: white !important; }
 
     .auth-shell {
-        min-height: calc(100vh - 52px);
+        height: 100vh;
         display: flex;
     }
 
     .auth-panel-left {
         flex: 1;
-        background: linear-gradient(160deg, #1B4332 0%, #2D6A4F 50%, #40916C 100%);
+        background: linear-gradient(135deg, rgba(15, 36, 24, 0.85), rgba(45, 106, 79, 0.7)), url('/static/images/hero_bg.png') center/cover no-repeat;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: flex-start;
-        padding: 4rem;
+        padding: 6rem;
         position: relative;
-        overflow: hidden;
-    }
-
-    .auth-panel-left::before {
-        content: '';
-        position: absolute;
-        width: 400px;
-        height: 400px;
-        background: rgba(255,255,255,0.05);
-        border-radius: 50%;
-        top: -100px;
-        right: -100px;
-    }
-
-    .auth-panel-left::after {
-        content: '';
-        position: absolute;
-        width: 250px;
-        height: 250px;
-        background: rgba(255,255,255,0.04);
-        border-radius: 50%;
-        bottom: -60px;
-        left: -60px;
     }
 
     .auth-panel-right {
-        width: 460px;
-        min-width: 460px;
-        background: #fff;
+        width: 500px;
+        min-width: 500px;
+        background: #ffffff;
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: center;
-        padding: 3rem 2.5rem;
+        padding: 4rem 3rem;
+        padding-top: 6rem;
+        box-shadow: -10px 0 30px rgba(0,0,0,0.15);
+        z-index: 5;
     }
 
-    .auth-form-wrap { width: 100%; max-width: 360px; }
+    .auth-form-wrap { width: 100%; max-width: 380px; }
 
     .auth-badge {
-        display: inline-block;
-        padding: 0.5rem 1.2rem;
-        background: rgba(255, 255, 255, 0.15);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 50px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
         color: white;
         font-family: 'Outfit', sans-serif;
         font-size: 1.1rem;
         font-weight: 700;
         margin-bottom: 2rem;
-        backdrop-filter: blur(10px);
     }
 
     .auth-headline {
-        font-size: 2.6rem;
+        font-family: 'Outfit', sans-serif;
+        font-size: 3.5rem;
         font-weight: 800;
         color: white;
-        line-height: 1.15;
+        line-height: 1.1;
         letter-spacing: -0.03em;
-        margin-bottom: 1rem;
-        position: relative;
-        z-index: 1;
+        margin-bottom: 1.2rem;
+        text-shadow: 0 4px 10px rgba(0,0,0,0.3);
     }
 
     .auth-sub {
-        color: rgba(255,255,255,0.7);
-        font-size: 1rem;
+        color: rgba(255,255,255,0.85);
+        font-size: 1.1rem;
         line-height: 1.6;
-        position: relative;
-        z-index: 1;
-        max-width: 340px;
+        max-width: 400px;
+        text-shadow: 0 2px 5px rgba(0,0,0,0.3);
     }
 
-    .auth-features { list-style: none; padding: 0; margin: 2rem 0 0; position: relative; z-index: 1; }
+    .auth-features { list-style: none; padding: 0; margin: 3rem 0 0; }
     .auth-features li {
-        color: rgba(255,255,255,0.8);
-        font-size: 0.88rem;
-        margin-bottom: 0.65rem;
+        color: white;
+        font-size: 0.95rem;
+        margin-bottom: 0.8rem;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
+        font-weight: 500;
     }
     .auth-features li i {
         color: #95D5B2;
-        font-size: 1rem;
-        flex-shrink: 0;
+        font-size: 1.2rem;
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
     }
 
-    .form-title { font-size: 1.6rem; font-weight: 800; color: #1A202C; margin-bottom: 0.3rem; }
-    .form-subtitle { font-size: 0.875rem; color: #718096; margin-bottom: 1.8rem; }
+    .form-title { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 800; color: #111827; margin-bottom: 0.3rem; }
+    .form-subtitle { font-size: 0.95rem; color: #6b7280; margin-bottom: 2.5rem; }
 
     .auth-form-wrap .form-label {
         font-size: 0.8rem;
-        font-weight: 600;
-        color: #4A5568;
+        font-weight: 700;
+        color: #4b5563;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.05em;
     }
 
     .auth-form-wrap .form-control {
-        height: 44px;
-        font-size: 0.9rem;
+        height: 50px;
+        font-size: 0.95rem;
+        border-radius: 10px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+    }
+    
+    .auth-form-wrap .input-group-text {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-right: none;
+        color: #9ca3af;
+    }
+    
+    .auth-form-wrap .form-control:focus {
+        background: #ffffff;
+        border-color: var(--clr-primary);
+        box-shadow: 0 0 0 4px rgba(45, 106, 79, 0.1);
+    }
+    .auth-form-wrap .form-control:focus + .input-group-text {
+        border-color: var(--clr-primary);
     }
 
     .btn-auth {
-        height: 46px;
+        height: 52px;
         font-weight: 700;
-        font-size: 0.95rem;
-        background: linear-gradient(135deg, #1B4332, #2D6A4F);
+        font-size: 1.05rem;
+        font-family: 'Outfit', sans-serif;
+        background: var(--clr-primary);
         border: none;
-        border-radius: 9px;
-        transition: all 0.25s ease;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
     }
 
     .btn-auth:hover {
-        background: linear-gradient(135deg, #0f2418, #1B4332);
-        transform: translateY(-1px);
-        box-shadow: 0 6px 20px rgba(27,67,50,0.35);
+        background: var(--clr-primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(27,67,50,0.3);
     }
 
     .divider {
         display: flex;
         align-items: center;
         gap: 10px;
-        margin: 1.25rem 0;
-        color: #CBD5E0;
-        font-size: 0.8rem;
+        margin: 2rem 0;
+        color: #9ca3af;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
     }
 
     .divider::before, .divider::after {
         content: '';
         flex: 1;
         height: 1px;
-        background: #E2E8F0;
+        background: #e5e7eb;
+    }
+
+    @media (max-width: 992px) {
+        .auth-panel-left { padding: 4rem; }
+        .auth-panel-right { width: 400px; min-width: 400px; padding: 3rem 2rem; }
     }
 
     @media (max-width: 768px) {
         .auth-panel-left { display: none; }
-        .auth-panel-right { width: 100%; min-width: 0; padding: 2rem 1.25rem; }
+        .auth-panel-right { width: 100%; min-width: 0; padding: 4rem 2rem; box-shadow: none; }
+        .tm-navbar { background: var(--clr-primary) !important; position: relative; }
+        .auth-shell { height: auto; min-height: calc(100vh - 52px); }
     }
 </style>
 {% endblock %}
@@ -166,59 +177,59 @@
 
     <!-- Left Decorative Panel -->
     <div class="auth-panel-left">
-        <span class="auth-badge"><img src="/static/images/logo.png" alt="GiriMarg Logo" style="height: 20px; width: auto; margin-right: 6px; margin-top: -2px;"> GiriMarg</span>
+        <span class="auth-badge">
+            <img src="/static/images/logo.png" alt="GiriMarg Logo" style="height: 22px; width: auto; margin-right: 6px; margin-top: -2px;"> 
+            GiriMarg
+        </span>
         <h1 class="auth-headline">Your Next<br>Adventure<br>Awaits.</h1>
         <p class="auth-sub">
-            Manage, explore and book trekking experiences across breathtaking landscapes.
+            Discover hidden trails, connect with expert guides, and seamlessly book your next ascent. Your ultimate companion for the outdoors
         </p>
         <ul class="auth-features">
             <li><i class="bi bi-check-circle-fill"></i> Browse hundreds of curated treks</li>
             <li><i class="bi bi-check-circle-fill"></i> Real-time slot availability</li>
-            <li><i class="bi bi-check-circle-fill"></i> Track your booking history</li>
             <li><i class="bi bi-check-circle-fill"></i> Expert-assigned trek guides</li>
+            <li><i class="bi bi-check-circle-fill"></i> Seamless checkout & booking history</li>
         </ul>
     </div>
 
     <!-- Right Form Panel -->
     <div class="auth-panel-right">
         <div class="auth-form-wrap">
-            <div class="mb-1" style="color:var(--clr-primary); font-size:2rem;">
-                <i class="bi bi-person-circle"></i>
-            </div>
             <h2 class="form-title">Welcome back</h2>
-            <p class="form-subtitle">Sign in to your GiriMarg account</p>
+            <p class="form-subtitle">Sign in to your account</p>
 
             <form method="POST" action="/login">
                 <div class="mb-3">
                     <label for="email" class="form-label">Email Address</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
                         <input type="email" class="form-control" id="email" name="email"
                                placeholder="you@example.com" required>
                     </div>
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-3">
                     <label for="password" class="form-label">Password</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
                         <input type="password" class="form-control" id="password" name="password"
-                               placeholder="Enter your password" required>
+                               placeholder="••••••••" required>
                     </div>
                 </div>
 
                 <div class="d-grid">
                     <button type="submit" class="btn btn-primary btn-auth text-white">
-                        <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
+                        Sign In <i class="bi bi-arrow-right ms-2"></i>
                     </button>
                 </div>
             </form>
 
-            <div class="divider">or</div>
+            <div class="divider">New to GiriMarg?</div>
 
-            <p class="text-center mb-0" style="font-size:0.875rem; color:#718096;">
+            <p class="text-center mb-0" style="font-size:0.95rem; color:#4b5563;">
                 Don't have an account?
-                <a href="/register" style="color:var(--clr-primary); font-weight:600;">Create one free →</a>
+                <a href="/register" style="color:var(--clr-primary); font-weight:700; text-decoration: none;">Create one free →</a>
             </p>
         </div>
     </div>

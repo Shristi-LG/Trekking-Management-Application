@@ -45,18 +45,16 @@ def browse_treks():
     #start with only Open treks
     query = Trek.query.filter_by(status='Open')
 
-    #apply search filter
+    #apply search filters
     if search:
         query = query.filter(
             Trek.name.ilike(f'%{search}%') |
             Trek.location.ilike(f'%{search}%')
         )
 
-    #apply difficulty filter
     if difficulty:
         query = query.filter_by(difficulty=difficulty)
 
-    #apply location filter
     if location:
         query = query.filter(Trek.location.ilike(f'%{location}%'))
 
@@ -169,12 +167,12 @@ def my_bookings():
 def cancel_booking(booking_id):
     booking = Booking.query.get_or_404(booking_id)
 
-    # Security: user can only cancel their OWN bookings
+    # Security: user can only cancel their own bookings
     if booking.user_id != current_user.id:
         flash('Access denied.', 'danger')
         return redirect(url_for('user_bp.my_bookings'))
 
-    # Can only cancel if still Booked
+    # Can only cancel if still Booked 
     if booking.status != 'Booked':
         flash('This booking cannot be cancelled.', 'warning')
         return redirect(url_for('user_bp.my_bookings'))
@@ -212,13 +210,13 @@ def profile():
 @user_required
 def trek_detail(trek_id):
     trek = Trek.query.get_or_404(trek_id)
-    # Check if user already has an active booking for this trek
+
     already_booked = Booking.query.filter_by(
         user_id=current_user.id,
         trek_id=trek_id,
         status='Booked'
     ).first()
-    # Count total confirmed bookings
+
     total_booked = Booking.query.filter_by(
         trek_id=trek_id,
         status='Booked'
