@@ -92,11 +92,6 @@
                         <i class="bi bi-credit-card-2-front me-2"></i>Credit / Debit Card
                     </button>
                 </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="upi-tab" data-bs-toggle="pill" data-bs-target="#upi" type="button" role="tab">
-                        <i class="bi bi-phone me-2"></i>UPI
-                    </button>
-                </li>
             </ul>
 
             <!-- Form submits to existing booking endpoint -->
@@ -126,17 +121,6 @@
                         </div>
                     </div>
                     
-                    <!-- UPI Tab -->
-                    <div class="tab-pane fade" id="upi" role="tabpanel">
-                        <div class="mb-3">
-                            <label class="form-label">UPI ID</label>
-                            <input type="text" class="form-control" placeholder="e.g. username@okhdfcbank" id="upi-input">
-                        </div>
-                        <div class="text-center p-4 bg-light rounded" style="border: 1px dashed #ccc;">
-                            <i class="bi bi-qr-code-scan fs-1 text-muted"></i>
-                            <p class="text-muted mt-2 mb-0">Open your UPI app and scan the code (Mock)</p>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="mt-5">
@@ -195,14 +179,9 @@
 </div>
 
 <script>
-    // Simple script to toggle required fields based on the selected tab
+    // Ensure credit card fields remain required by default.
     document.getElementById('card-tab').addEventListener('click', function() {
         document.querySelectorAll('#card input').forEach(el => el.setAttribute('required', 'true'));
-        document.querySelectorAll('#upi input').forEach(el => el.removeAttribute('required'));
-    });
-    document.getElementById('upi-tab').addEventListener('click', function() {
-        document.querySelectorAll('#card input').forEach(el => el.removeAttribute('required'));
-        document.querySelectorAll('#upi input').forEach(el => el.setAttribute('required', 'true'));
     });
 </script>
 
