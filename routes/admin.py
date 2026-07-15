@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request,
 from datetime import datetime
 from werkzeug.utils import secure_filename
 from flask_login import login_required, current_user
-from models import db, User, Trek, Booking
+from models import db, User, Trek, Booking, Notification
 from werkzeug.security import generate_password_hash
 from functools import wraps
 import os, time
@@ -135,18 +135,62 @@ def edit_trek(trek_id):
     all_staff = User.query.filter_by(role='staff', status='approved').all()
 
     if request.method == 'POST':
+        old_status = trek.status
+
         trek.name        = request.form.get('name')
         trek.location    = request.form.get('location')
         trek.difficulty  = request.form.get('difficulty')
         trek.duration    = int(request.form.get('duration'))
         trek.total_slots = int(request.form.get('total_slots'))
+
+        # recalculate available slots based on active bookings
+        active_bookings_count = Booking.query.filter_by(trek_id=trek.id, status='Booked').count()
+        
+        # Guard: can't set total_slots below number of existing bookings
+        if trek.total_slots < active_bookings_count:
+            flash(f'Cannot set total slots to {trek.total_slots}. There are already {active_bookings_count} active bookings.', 'danger')
+            return redirect(url_for('admin_bp.edit_trek', trek_id=trek_id))
+        
+        trek.available_slots = trek.total_slots - active_bookings_count
+        
         trek.price       = int(request.form.get('price') or 0)
         trek.start_date  = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
         trek.end_date    = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
         trek.description = request.form.get('description')
-        trek.status      = request.form.get('status')
+        
+        new_status       = request.form.get('status')
+        trek.status      = new_status
+        
         staff_id         = request.form.get('assigned_staff_id') or None
         trek.assigned_staff_id = int(staff_id) if staff_id else None
+
+        # Logic for Notifications and Cancellations
+        if new_status == 'Cancelled' and old_status != 'Cancelled':
+            active_bookings = Booking.query.filter_by(trek_id=trek.id, status='Booked').all()
+            for b in active_bookings:
+                b.status = 'Cancelled'
+                notif = Notification(
+                    user_id=b.user_id,
+                    message=f"We apologize, but your trek '{trek.name}' has been cancelled due to unforeseen circumstances. A full refund of ₹{trek.price} will be processed shortly."
+                )
+                db.session.add(notif)
+            trek.available_slots = trek.total_slots
+        elif new_status == 'Open' and old_status == 'Open':
+            # Notify booked users of the edit
+            active_bookings = Booking.query.filter_by(trek_id=trek.id, status='Booked').all()
+            for b in active_bookings:
+                notif = Notification(
+                    user_id=b.user_id,
+                    message=f"Admin has updated the details for your upcoming trek: '{trek.name}'."
+                )
+                db.session.add(notif)
+            # Notify assigned staff
+            if trek.assigned_staff_id:
+                notif = Notification(
+                    user_id=trek.assigned_staff_id,
+                    message=f"Admin has updated the details for your assigned trek: '{trek.name}'."
+                )
+                db.session.add(notif)
 
         # Only update image if a new one was uploaded
         image_file = request.files.get('image')

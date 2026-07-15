@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import db, User
+from models import db, User, Notification
 
 auth_bp = Blueprint('auth',__name__)
 
@@ -11,6 +11,15 @@ def index():
     if current_user.is_authenticated:
         return redirect(url_for('auth.dashboard_redirect'))
     return redirect(url_for('auth.login'))
+
+@auth_bp.route('/notifications/read-all', methods=['POST'])
+@login_required
+def read_all_notifications():
+    for n in current_user.notifications:
+        if not n.is_read:
+            n.is_read = True
+    db.session.commit()
+    return redirect(request.referrer or url_for('auth.dashboard_redirect'))
 
 #loginpage
 @auth_bp.route('/login', methods=['GET', 'POST'])

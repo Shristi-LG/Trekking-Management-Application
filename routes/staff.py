@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_required, current_user
-from models import db, User, Trek, Booking
+from models import db, User, Trek, Booking, Notification
 from functools import wraps
 from werkzeug.utils import secure_filename
 import os
@@ -87,19 +87,32 @@ def update_slots(trek_id):
         flash('Access denied.', 'danger')
         return redirect(url_for('staff_bp.dashboard'))
 
-    new_slots = request.form.get('available_slots')
+    new_total_slots = request.form.get('total_slots')
 
-    if int(new_slots) < 0:
-        flash('Available slots cannot be negative.', 'danger')
+    if not new_total_slots or not new_total_slots.strip().isdigit():
+        flash('Please enter a valid number for total slots.', 'danger')
         return redirect(url_for('staff_bp.trek_detail', trek_id=trek_id))
 
-    if int(new_slots) > trek.total_slots:
-        flash(f'Available slots cannot exceed total slots ({trek.total_slots}).', 'danger')
+    new_total_slots = int(new_total_slots)
+
+    if new_total_slots < 0:
+        flash('Total slots cannot be negative.', 'danger')
         return redirect(url_for('staff_bp.trek_detail', trek_id=trek_id))
 
-    trek.available_slots = int(new_slots)
+    trek.total_slots = new_total_slots
+
+    # recalculate available slots based on active bookings
+    active_bookings_count = Booking.query.filter_by(trek_id=trek.id, status='Booked').count()
+    
+    # Guard: can't set total_slots below number of existing active bookings
+    if new_total_slots < active_bookings_count:
+        flash(f'Cannot set capacity to {new_total_slots}. There are already {active_bookings_count} active bookings.', 'danger')
+        return redirect(url_for('staff_bp.trek_detail', trek_id=trek_id))
+    
+    trek.available_slots = trek.total_slots - active_bookings_count
+
     db.session.commit()
-    flash('Available slots updated successfully!', 'success')
+    flash('Trek capacity updated successfully!', 'success')
     return redirect(url_for('staff_bp.trek_detail', trek_id=trek_id))
 
 
@@ -115,9 +128,10 @@ def update_status(trek_id):
         return redirect(url_for('staff_bp.dashboard'))
 
     new_status = request.form.get('status')
+    old_status = trek.status
 
     #only allow valid status values
-    allowed = ['Open', 'Closed', 'Completed']
+    allowed = ['Open', 'Closed', 'Completed', 'Cancelled']
     if new_status not in allowed:
         flash('Invalid status.', 'danger')
         return redirect(url_for('staff_bp.trek_detail', trek_id=trek_id))
@@ -125,12 +139,42 @@ def update_status(trek_id):
     trek.status = new_status
 
     # If trek is completed - mark all active bookings as Completed
-    if new_status == 'Completed':
+    if new_status == 'Completed' and old_status != 'Completed':
         active_bookings = Booking.query.filter_by(
             trek_id=trek.id, status='Booked'
         ).all()
         for booking in active_bookings:
             booking.status = 'Completed'
+            
+        admins = User.query.filter_by(role='admin').all()
+        for admin in admins:
+            notif = Notification(
+                user_id=admin.id,
+                message=f"Trek Update: Staff '{current_user.name}' has marked '{trek.name}' as Completed."
+            )
+            db.session.add(notif)
+            
+    # If trek is cancelled - cancel active bookings and send refund notification
+    elif new_status == 'Cancelled' and old_status != 'Cancelled':
+        active_bookings = Booking.query.filter_by(
+            trek_id=trek.id, status='Booked'
+        ).all()
+        for booking in active_bookings:
+            booking.status = 'Cancelled'
+            notif = Notification(
+                user_id=booking.user_id,
+                message=f"We apologize, but your trek '{trek.name}' has been cancelled due to unforeseen circumstances. A full refund of ₹{trek.price} will be processed shortly."
+            )
+            db.session.add(notif)
+        trek.available_slots = trek.total_slots
+        
+        admins = User.query.filter_by(role='admin').all()
+        for admin in admins:
+            notif = Notification(
+                user_id=admin.id,
+                message=f"Trek Update: Staff '{current_user.name}' has Cancelled '{trek.name}'."
+            )
+            db.session.add(notif)
 
     db.session.commit()
     flash(f'Trek status updated to "{new_status}"!', 'success')

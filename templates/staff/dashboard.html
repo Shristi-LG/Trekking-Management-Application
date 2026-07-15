@@ -43,7 +43,7 @@
     {% for item in trek_data %}
     {% set trek = item.trek %}
     {% set booking_count = item.booking_count %}
-    {% set fill_pct = (booking_count / trek.total_slots * 100) | int if trek.total_slots > 0 else 0 %}
+    {% set fill_pct = ((trek.total_slots - trek.available_slots) / trek.total_slots * 100) | int if trek.total_slots > 0 else 0 %}
 
     <div class="col-md-6 col-lg-4">
         <div class="trek-staff-card h-100 d-flex flex-column" style="border:none;">
@@ -63,6 +63,8 @@
                         <span class="badge" style="background:rgba(255,100,100,0.6); backdrop-filter: blur(4px); font-size:0.75rem;"><i class="bi bi-x-circle-fill me-1 text-white"></i> Closed</span>
                     {% elif trek.status == 'Completed' %}
                         <span class="badge" style="background:rgba(100,200,255,0.5); backdrop-filter: blur(4px); font-size:0.75rem;"><i class="bi bi-check-circle-fill me-1 text-white"></i> Completed</span>
+                    {% elif trek.status == 'Cancelled' %}
+                        <span class="badge" style="background:rgba(255,50,50,0.8); backdrop-filter: blur(4px); font-size:0.75rem;"><i class="bi bi-slash-circle-fill me-1 text-white"></i> Cancelled</span>
                     {% else %}
                         <span class="badge" style="background:rgba(255,255,255,0.25); backdrop-filter: blur(4px); font-size:0.75rem;">{{ trek.status }}</span>
                     {% endif %}
@@ -81,7 +83,8 @@
             <!-- Card Body -->
             <div class="p-3 flex-grow-1 bg-white">
                 
-                <!-- Stat blocks -->
+                <!-- Stat blocks — only shown for active treks -->
+                {% if trek.status in ['Open', 'Closed', 'Pending'] %}
                 <div class="row g-2 mb-3">
                     <div class="col-6">
                         <div class="p-2 text-center" style="background:#f8fafc; border: 1px solid #e2e8f0; border-radius:10px;">
@@ -96,8 +99,10 @@
                         </div>
                     </div>
                 </div>
+                {% endif %}
 
                 <!-- Slot Progress -->
+                {% if trek.status in ['Open', 'Closed', 'Pending'] %}
                 <div class="mb-3">
                     <div class="d-flex justify-content-between mb-2">
                         <small class="fw-bold text-dark" style="font-size: 0.8rem;">Capacity</small>
@@ -109,17 +114,28 @@
                         </div>
                     </div>
                 </div>
+                {% elif trek.status == 'Cancelled' %}
+                <div class="mb-3 px-2 py-2 text-center" style="background:#FEF2F2; border-radius:8px; border: 1px solid #FECACA;">
+                    <i class="bi bi-slash-circle-fill text-danger me-1" style="font-size:0.85rem;"></i>
+                    <small class="fw-bold text-danger" style="font-size:0.8rem;">Trek Cancelled</small>
+                </div>
+                {% elif trek.status == 'Completed' %}
+                <div class="mb-3 px-2 py-2 text-center" style="background:#F1F5F9; border-radius:8px; border: 1px solid #CBD5E1;">
+                    <i class="bi bi-flag-fill me-1" style="font-size:0.85rem; color:#64748B;"></i>
+                    <small class="fw-bold" style="font-size:0.8rem; color:#64748B;">Trek Completed</small>
+                </div>
+                {% endif %}
 
                 <!-- Dates -->
                 <div class="d-flex justify-content-between align-items-center py-2 px-3 mb-1" style="background: #f8fafc; border-radius: 8px;">
                     <div class="text-center">
                         <small class="d-block text-muted" style="font-size: 0.7rem; text-transform: uppercase; font-weight: 700;">Start</small>
-                        <span class="fw-semibold text-dark" style="font-size: 0.85rem;"><i class="bi bi-calendar-check text-success me-1"></i>{{ trek.start_date.strftime('%b %d') }}</span>
+                        <span class="fw-semibold text-dark" style="font-size: 0.85rem;"><i class="bi bi-calendar-check text-success me-1"></i>{{ trek.start_date.strftime('%b %d, %Y') }}</span>
                     </div>
                     <div class="text-muted"><i class="bi bi-arrow-right"></i></div>
                     <div class="text-center">
                         <small class="d-block text-muted" style="font-size: 0.7rem; text-transform: uppercase; font-weight: 700;">End</small>
-                        <span class="fw-semibold text-dark" style="font-size: 0.85rem;"><i class="bi bi-calendar-x text-danger me-1"></i>{{ trek.end_date.strftime('%b %d') }}</span>
+                        <span class="fw-semibold text-dark" style="font-size: 0.85rem;"><i class="bi bi-calendar-x text-danger me-1"></i>{{ trek.end_date.strftime('%b %d, %Y') }}</span>
                     </div>
                 </div>
             </div>

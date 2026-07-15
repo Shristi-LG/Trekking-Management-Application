@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
-from models import db, User, Trek, Booking
+from models import db, User, Trek, Booking, Notification
 from functools import wraps
 
 user_bp = Blueprint('user_bp', __name__)
@@ -82,8 +82,8 @@ def browse_treks():
 def payment_page(trek_id):
     trek = Trek.query.get_or_404(trek_id)
     
-    if trek.status != 'Open':
-        flash('This trek is not open for booking.', 'danger')
+    if trek.status not in ['Open']:
+        flash('This trek is not available for booking.', 'danger')
         return redirect(url_for('user_bp.browse_treks'))
 
     if trek.available_slots <= 0:
@@ -142,6 +142,13 @@ def book_trek(trek_id):
     # If no slots left, automatically close the trek
     if trek.available_slots == 0:
         trek.status = 'Closed'
+        admins = User.query.filter_by(role='admin').all()
+        for admin in admins:
+            notif = Notification(
+                user_id=admin.id,
+                message=f"Trek Alert: '{trek.name}' is now fully booked (0 slots remaining)."
+            )
+            db.session.add(notif)
 
     db.session.commit()
     flash(f'Successfully booked "{trek.name}"! Happy Trekking! 🏔️', 'success')
@@ -181,9 +188,19 @@ def cancel_booking(booking_id):
     booking.status = 'Cancelled'
     booking.trek.available_slots += 1
 
-    # Re-open the trek if it was closed due to full slots
-    if booking.trek.status == 'Closed':
+    # Only re-open the trek if it was closed specifically because it was full
+    # (i.e. before returning this slot it had 0 available). 
+    # Don't override an intentional manual close by admin/staff.
+    if booking.trek.status == 'Closed' and booking.trek.available_slots == 1:
         booking.trek.status = 'Open'
+
+    admins = User.query.filter_by(role='admin').all()
+    for admin in admins:
+        notif = Notification(
+            user_id=admin.id,
+            message=f"Booking Cancelled: User '{current_user.name}' has cancelled their booking for '{booking.trek.name}'. A slot has opened up."
+        )
+        db.session.add(notif)
 
     db.session.commit()
     flash('Booking cancelled. Slot has been returned.', 'info')
@@ -210,6 +227,11 @@ def profile():
 @user_required
 def trek_detail(trek_id):
     trek = Trek.query.get_or_404(trek_id)
+
+    # Block access to cancelled treks
+    if trek.status == 'Cancelled':
+        flash('This trek has been cancelled and is no longer available.', 'warning')
+        return redirect(url_for('user_bp.browse_treks'))
 
     already_booked = Booking.query.filter_by(
         user_id=current_user.id,

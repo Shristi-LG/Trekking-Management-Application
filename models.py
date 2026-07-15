@@ -30,6 +30,7 @@ class User(db.Model, UserMixin):
 
     assigned_treks = db.relationship('Trek', backref='staff', lazy=True)
     bookings = db.relationship('Booking', backref='user', lazy=True)
+    notifications = db.relationship('Notification', backref='user', lazy=True, cascade="all, delete-orphan", order_by="desc(Notification.created_at)")
 
 
 
@@ -56,7 +57,7 @@ class Trek(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     # One trek -> many bookings
-    bookings = db.relationship('Booking', backref='trek', lazy=True)
+    bookings = db.relationship('Booking', backref='trek', lazy=True, cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<Trek {self.name}>"
@@ -74,3 +75,15 @@ class Booking(db.Model):
 
     def __repr__(self):
         return f"<Booking user={self.user_id} trek={self.trek_id}>"
+
+class Notification(db.Model):
+    __tablename__ = 'notifications'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    is_read = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f"<Notification user={self.user_id} read={self.is_read}>"

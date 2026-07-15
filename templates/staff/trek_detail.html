@@ -86,6 +86,7 @@
                     <option value="Open"      {% if trek.status == 'Open' %}selected{% endif %}>Open</option>
                     <option value="Closed"    {% if trek.status == 'Closed' %}selected{% endif %}>Closed</option>
                     <option value="Completed" {% if trek.status == 'Completed' %}selected{% endif %}>Completed</option>
+                    <option value="Cancelled" {% if trek.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
                 </select>
                 <button type="submit" class="btn btn-primary w-100">
                     <i class="bi bi-check-circle me-1"></i> Update Status
@@ -93,9 +94,9 @@
             </form>
         </div>
 
-        <!-- Update Slots -->
+        <!-- Update Capacity -->
         <div class="control-card">
-            <div class="section-title"><i class="bi bi-people me-1"></i> Update Available Slots</div>
+            <div class="section-title"><i class="bi bi-people me-1"></i> Update Total Capacity</div>
 
             {% set booked = trek.total_slots - trek.available_slots %}
             {% set fill_pct = (booked / trek.total_slots * 100) | int if trek.total_slots > 0 else 0 %}
@@ -112,14 +113,10 @@
 
             <form method="POST" action="/staff/trek/{{ trek.id }}/update-slots">
                 <div class="mb-3">
-                    <label class="form-label">New Available Slots</label>
-                    <input type="number" name="available_slots" class="form-control"
-                           value="{{ trek.available_slots }}" min="0" max="{{ trek.total_slots }}" required>
-                    <small class="text-muted">Max: {{ trek.total_slots }} total slots</small>
+                    <label class="form-label text-muted" style="font-size:0.8rem;">Total Slots (Capacity)</label>
+                    <input type="number" name="total_slots" class="form-control" value="{{ trek.total_slots }}" required>
                 </div>
-                <button type="submit" class="btn btn-outline-primary w-100">
-                    <i class="bi bi-arrow-repeat me-1"></i> Update Slots
-                </button>
+                <button type="submit" class="btn btn-primary w-100">Update Capacity</button>
             </form>
         </div>
 
