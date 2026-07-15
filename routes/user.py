@@ -189,8 +189,7 @@ def cancel_booking(booking_id):
     booking.trek.available_slots += 1
 
     # Only re-open the trek if it was closed specifically because it was full
-    # (i.e. before returning this slot it had 0 available). 
-    # Don't override an intentional manual close by admin/staff.
+
     if booking.trek.status == 'Closed' and booking.trek.available_slots == 1:
         booking.trek.status = 'Open'
 
